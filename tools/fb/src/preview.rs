@@ -11,6 +11,7 @@
 //! PDFs are read from git (`git show <rev>:<path>`), not the working tree, so any two refs can be compared.
 //! Writes `<out>/<doc path>/PREVIEW-<id>-p<page>.png`, `<out>/manifest.tsv` (doc, id, page, status, png) and
 //! `<out>/comment.md` (a PR comment; image links are `<url-prefix>/<png>`). Default out: `.overlay/preview/`.
+use crate::diff::{Report, GATES};
 use crate::overlay::{all_words, best_page};
 use crate::proc::{capture, pdf_pages, TempDir};
 use crate::{fail, repo_root, Res};
@@ -219,6 +220,52 @@ fn captions(page: usize, nb: usize, na: usize, filed: usize, nf: usize) -> [Stri
     ]
 }
 
+/// Where one `fb diff` stops: (gates passed, findings of the failing gate). A full pass is (5, 0).
+fn reach(r: &Report) -> (usize, usize) {
+    match r.pass {
+        true => (GATES.len(), 0),
+        false => (
+            GATES.iter().position(|(g, _)| *g == r.gate).unwrap_or(0),
+            r.findings.len(),
+        ),
+    }
+}
+
+fn describe(r: &Report) -> String {
+    let (gate, n) = reach(r);
+    let cap = if n >= crate::diff::LIST { "+" } else { "" };
+    match GATES.get(gate) {
+        None => "passes all five gates".to_string(),
+        Some((g, name)) => format!("fails {g} {name} ({n}{cap} findings)"),
+    }
+}
+
+/// The comment line comparing BEFORE and AFTER with the FILED-EXAMPLE: the gate each reaches and its finding
+/// count, and which way the PR moved. Not a score (EVAL-LOOP R2): a later gate, or fewer findings at the same
+/// gate, is closer; both capped at the listing limit reads as no measured change.
+fn distance_line(before: Option<&Report>, after: Option<&Report>) -> String {
+    let side = |r: Option<&Report>| r.map_or("not measured".to_string(), describe);
+    let verdict = match (before.map(reach), after.map(reach)) {
+        (Some(b), Some(a)) if a.0 != b.0 => match a.0 > b.0 {
+            true => "closer to the filed example (passes a later gate)",
+            false => "further from the filed example (fails an earlier gate)",
+        },
+        (Some(b), Some(a)) if a.1 < b.1 => {
+            "closer to the filed example (fewer findings at the same gate)"
+        }
+        (Some(b), Some(a)) if a.1 > b.1 && b.1 < crate::diff::LIST => {
+            "further from the filed example (more findings at the same gate)"
+        }
+        (Some(_), Some(_)) => "no measured change in distance",
+        _ => "no comparison",
+    };
+    format!(
+        "Distance from the filed example (`fb diff`, staged gates, no score): BEFORE {}; AFTER {}. **{verdict}.**",
+        side(before),
+        side(after)
+    )
+}
+
 fn geometry(img: &Path) -> Res<String> {
     let o = capture(
         Command::new("magick")
@@ -239,6 +286,8 @@ struct Row {
     page: usize,
     status: &'static str,
     png: String,
+    /// The `fb diff` line for this OUTPUT (empty without a FILED-EXAMPLE or a visual change).
+    distance: String,
 }
 
 /// The rows for one OUTPUT: its changed pages (at most `limit`), or one `unchanged` row.
@@ -260,8 +309,23 @@ fn preview_one(
         root,
         &o.head,
         &format!("{doc}/usage/FILED-EXAMPLE-{id}.pdf"),
-        &t.join("filed.pdf"),
+        &t.join(format!("FILED-EXAMPLE-{id}.pdf")),
     )?;
+    // fb diff reads the exemplar's masks from MASKS.json beside it
+    blob(
+        root,
+        &o.head,
+        &format!("{doc}/usage/MASKS.json"),
+        &t.join("MASKS.json"),
+    )?;
+    let diff_of = |p: &Option<PathBuf>| match (&filed, p) {
+        (Some(f), Some(p)) => crate::diff::diff_paths(f, p).ok(),
+        _ => None,
+    };
+    let distance = match &filed {
+        Some(_) => distance_line(diff_of(&before).as_ref(), diff_of(&after).as_ref()),
+        None => String::new(),
+    };
     let pages = |p: &Option<PathBuf>| p.as_deref().map_or(0, pdf_pages) as usize;
     let (nb, na) = (pages(&before), pages(&after));
     let filed_words = filed.as_deref().map(all_words).transpose()?;
@@ -350,6 +414,7 @@ fn preview_one(
             page,
             status,
             png,
+            distance: distance.clone(),
         });
     }
     Ok(match rows.is_empty() {
@@ -359,6 +424,7 @@ fn preview_one(
             page: 0,
             status: "unchanged",
             png: String::new(),
+            distance: String::new(),
         }],
         false => rows,
     })
@@ -401,6 +467,14 @@ fn heading(r: &Row, court: &str) -> String {
     format!("\n### {court} · {kind} · {what}\n\n`{}`\n\n", r.doc)
 }
 
+/// The distance paragraph under an OUTPUT's heading, if any.
+fn dist(r: &Row) -> String {
+    match r.distance.is_empty() {
+        true => String::new(),
+        false => format!("{}\n\n", r.distance),
+    }
+}
+
 /// The PR comment for `rows`, grouped by OUTPUT, images linked under `prefix`.
 fn comment(
     rows: &[Row],
@@ -421,7 +495,7 @@ fn comment(
         .fold((String::new(), String::new()), |(acc, last), r| {
             let key = format!("{}\t{}", r.doc, r.id);
             let title = (key != last)
-                .then(|| heading(r, &court(&r.doc)))
+                .then(|| heading(r, &court(&r.doc)) + &dist(r))
                 .unwrap_or_default();
             let line = match (r.id.as_str(), r.status) {
                 ("", _) => "Every rendered OUTPUT is byte-identical to BEFORE: no visual change.\n"
@@ -478,6 +552,7 @@ pub fn main(args: &[String]) -> Res<ExitCode> {
                     page: 0,
                     status: "unchanged",
                     png: String::new(),
+                    distance: String::new(),
                 }),
         )
         .collect();
@@ -561,6 +636,7 @@ mod tests {
                 page: 1,
                 status: "changed",
                 png: "courts/a/PREVIEW-complaint-p1.png".into(),
+                distance: "D".into(),
             },
             Row {
                 doc: "courts/a".into(),
@@ -568,6 +644,7 @@ mod tests {
                 page: 3,
                 status: "changed",
                 png: "courts/a/PREVIEW-complaint-p3.png".into(),
+                distance: "D".into(),
             },
             Row {
                 doc: "courts/b".into(),
@@ -575,6 +652,7 @@ mod tests {
                 page: 0,
                 status: "unchanged",
                 png: String::new(),
+                distance: String::new(),
             },
         ];
         let court = |d: &str| format!("Court {}", &d[7..]);
@@ -586,6 +664,7 @@ mod tests {
                 .count(),
             1
         );
+        assert!(c.contains("`courts/a`\n\nD\n\n![page 1]"));
         assert!(c.contains("![page 3](https://x/y/courts/a/PREVIEW-complaint-p3.png)"));
         assert!(c.contains("### Court b · b · sample `answer`\n\n`courts/b`\n\nNo visual change."));
         let t = Row {
@@ -594,11 +673,44 @@ mod tests {
             page: 0,
             status: "unchanged",
             png: String::new(),
+            distance: String::new(),
         };
         assert!(comment(&[t], "typst", ".", ("a", "b"), &court)
             .contains("· motion-brief · template files changed"));
         assert!(comment(&[], "typst", ".", ("a", "b"), &court)
             .contains("No template or committed OUTPUT pdf changed."));
+    }
+
+    #[test]
+    fn distance_names_the_gate_and_the_direction() {
+        let r = |pass: bool, gate: &'static str, n: usize| Report {
+            pass,
+            gate,
+            findings: vec![String::new(); n],
+        };
+        let l = distance_line(Some(&r(false, "G2", 4)), Some(&r(false, "G3", 9)));
+        assert!(l.contains("BEFORE fails G2 content and order (4 findings); AFTER fails G3 line breaks and line positions (9 findings)."));
+        assert!(l.contains("**closer to the filed example (passes a later gate).**"));
+        assert!(
+            distance_line(Some(&r(false, "G3", 9)), Some(&r(false, "G1", 1)))
+                .contains("further from the filed example (fails an earlier gate)")
+        );
+        assert!(
+            distance_line(Some(&r(false, "G3", 9)), Some(&r(false, "G3", 2)))
+                .contains("closer to the filed example (fewer findings")
+        );
+        assert!(
+            distance_line(Some(&r(false, "G3", 2)), Some(&r(false, "G3", 9)))
+                .contains("further from the filed example (more findings")
+        );
+        let cap = crate::diff::LIST;
+        let l = distance_line(Some(&r(false, "G3", cap)), Some(&r(false, "G3", cap)));
+        assert!(l.contains(&format!("({cap}+ findings)")) && l.contains("no measured change"));
+        assert!(
+            distance_line(Some(&r(false, "G4", 1)), Some(&r(true, "G4", 0)))
+                .contains("AFTER passes all five gates")
+        );
+        assert!(distance_line(None, Some(&r(true, "G4", 0))).contains("BEFORE not measured"));
     }
 
     #[test]

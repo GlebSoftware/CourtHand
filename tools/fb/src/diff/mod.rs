@@ -150,7 +150,7 @@ pub fn diff_paths(exemplar: &Path, render: &Path) -> Res<Report> {
     Ok(diff_measured(&ex, &us, &Tol::load()))
 }
 
-const GATES: [(&str, &str); 5] = [
+pub(crate) const GATES: [(&str, &str); 5] = [
     ("G0", "page count and size"),
     ("G1", "text frame per page"),
     ("G2", "content and order"),
