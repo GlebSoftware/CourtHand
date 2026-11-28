@@ -221,12 +221,25 @@ fn captions(page: usize, nb: usize, na: usize, filed: usize, nf: usize) -> [Stri
     ]
 }
 
+/// The doc folder's `eval.yaml` params.pleading_lines at `rev` (0: not pleading paper), as the checks read it, so the
+/// margin line numbers are page furniture and not text.
+fn pleading_lines(root: &Path, rev: &str, doc: &str) -> usize {
+    git(root, &["show", &format!("{rev}:{doc}/eval.yaml")])
+        .ok()
+        .and_then(|b| serde_yaml::from_slice::<serde_yaml::Value>(&b).ok())
+        .and_then(|v| v["params"]["pleading_lines"].as_u64())
+        .map_or(0, |n| n as usize)
+}
+
 /// `fb diff` of `ours` against the filed pages it was transcribed from: each of our pages is paired with the filed page
 /// sharing the most words (as the images pair them), so a sample that transcribes part of a long filing is compared
 /// with those pages and not failed on page count. Our pages with no matching filed page are left out. None when
 /// either PDF cannot be measured or no page matches.
-fn diff_paired(filed: &Path, ours: &Path) -> Option<Report> {
-    let (ex, us) = (measure::load(filed).ok()?, measure::load(ours).ok()?);
+fn diff_paired(filed: &Path, ours: &Path, pleading: usize) -> Option<Report> {
+    let (ex, us) = (
+        measure::load_pleading(filed, pleading).ok()?,
+        measure::load_pleading(ours, pleading).ok()?,
+    );
     let (fw, uw) = (all_words(filed).ok()?, all_words(ours).ok()?);
     let pairs: Vec<(Page, Page)> = uw
         .iter()
@@ -263,7 +276,19 @@ fn describe(r: &Report) -> String {
     let cap = if n >= crate::diff::LIST { "+" } else { "" };
     match GATES.get(gate) {
         None => "passes all five gates".to_string(),
-        Some((g, name)) => format!("fails {g} {name} ({n}{cap} findings)"),
+        Some((g, name)) => {
+            let first: String = r
+                .findings
+                .first()
+                .map_or(String::new(), |s| s.chars().take(140).collect());
+            match first.trim().is_empty() {
+                true => format!("fails {g} {name} ({n}{cap} findings)"),
+                false => format!(
+                    "fails {g} {name} ({n}{cap} findings; first: `{}`)",
+                    first.trim().replace('`', "'")
+                ),
+            }
+        }
     }
 }
 
@@ -345,8 +370,9 @@ fn preview_one(
         &format!("{doc}/usage/MASKS.json"),
         &t.join("MASKS.json"),
     )?;
+    let pleading = pleading_lines(root, &o.head, doc);
     let diff_of = |p: &Option<PathBuf>| match (&filed, p) {
-        (Some(f), Some(p)) => diff_paired(f, p),
+        (Some(f), Some(p)) => diff_paired(f, p, pleading),
         _ => None,
     };
     let distance = match &filed {
@@ -737,6 +763,12 @@ mod tests {
             distance_line(Some(&r(false, "G4", 1)), Some(&r(true, "G4", 0)))
                 .contains("AFTER passes all five gates")
         );
+        let one = Report {
+            pass: false,
+            gate: "G1",
+            findings: vec!["p.1 left `x` +3.2 pt".into()],
+        };
+        assert!(describe(&one).ends_with("(1 findings; first: `p.1 left 'x' +3.2 pt`)"));
         assert!(distance_line(None, Some(&r(true, "G4", 0))).contains("BEFORE not measured"));
     }
 
