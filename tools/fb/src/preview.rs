@@ -11,7 +11,8 @@
 //! PDFs are read from git (`git show <rev>:<path>`), not the working tree, so any two refs can be compared.
 //! Writes `<out>/<doc path>/PREVIEW-<id>-p<page>.png`, `<out>/manifest.tsv` (doc, id, page, status, png) and
 //! `<out>/comment.md` (a PR comment; image links are `<url-prefix>/<png>`). Default out: `.overlay/preview/`.
-use crate::diff::{Report, GATES};
+use crate::diff::{diff_measured, Report, Tol, GATES};
+use crate::measure::{self, Measured, Page};
 use crate::overlay::{all_words, best_page};
 use crate::proc::{capture, pdf_pages, TempDir};
 use crate::{fail, repo_root, Res};
@@ -220,6 +221,32 @@ fn captions(page: usize, nb: usize, na: usize, filed: usize, nf: usize) -> [Stri
     ]
 }
 
+/// `fb diff` of `ours` against the filed pages it was transcribed from: each of our pages is paired with the filed page
+/// sharing the most words (as the images pair them), so a sample that transcribes part of a long filing is compared
+/// with those pages and not failed on page count. Our pages with no matching filed page are left out. None when
+/// either PDF cannot be measured or no page matches.
+fn diff_paired(filed: &Path, ours: &Path) -> Option<Report> {
+    let (ex, us) = (measure::load(filed).ok()?, measure::load(ours).ok()?);
+    let (fw, uw) = (all_words(filed).ok()?, all_words(ours).ok()?);
+    let pairs: Vec<(Page, Page)> = uw
+        .iter()
+        .zip(&us.pages)
+        .filter_map(|(w, u)| {
+            let j = best_page(w, &fw).1;
+            Some((ex.pages.get(j.checked_sub(1)?)?.clone(), u.clone()))
+        })
+        .collect();
+    if pairs.is_empty() {
+        return None;
+    }
+    let (e, u): (Vec<Page>, Vec<Page>) = pairs.into_iter().unzip();
+    Some(diff_measured(
+        &Measured { pages: e, ..ex },
+        &Measured { pages: u, ..us },
+        &Tol::load(),
+    ))
+}
+
 /// Where one `fb diff` stops: (gates passed, findings of the failing gate). A full pass is (5, 0).
 fn reach(r: &Report) -> (usize, usize) {
     match r.pass {
@@ -260,7 +287,7 @@ fn distance_line(before: Option<&Report>, after: Option<&Report>) -> String {
         _ => "no comparison",
     };
     format!(
-        "Distance from the filed example (`fb diff`, staged gates, no score): BEFORE {}; AFTER {}. **{verdict}.**",
+        "Distance from the filed example (`fb diff`, each page against the filed page with the closest text; staged gates, no score): BEFORE {}; AFTER {}. **{verdict}.**",
         side(before),
         side(after)
     )
@@ -319,7 +346,7 @@ fn preview_one(
         &t.join("MASKS.json"),
     )?;
     let diff_of = |p: &Option<PathBuf>| match (&filed, p) {
-        (Some(f), Some(p)) => crate::diff::diff_paths(f, p).ok(),
+        (Some(f), Some(p)) => diff_paired(f, p),
         _ => None,
     };
     let distance = match &filed {
