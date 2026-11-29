@@ -22,8 +22,18 @@ jobs:
           fetch-depth: 0
       - name: Toolchain
         run: |
-          sh tools/bootstrap.sh
-          echo "$HOME/.local/share/formbook/env/bin" >> "$GITHUB_PATH"
+          # soffice (docx engine) has no conda-forge package: apt, as .gitlab-ci.yml does (fb-595.104)
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libreoffice-writer >/dev/null
+          # bootstrap exits 1 for bend and br, which it does not install and verify does not use
+          sh tools/bootstrap.sh || true
+          env="$HOME/.local/share/formbook/env/bin"
+          tex="$HOME/.local/share/formbook/texlive/bin/x86_64-linux"
+          for t in "$env/typst" "$env/pdftotext" "$env/pdfinfo" "$env/pdftoppm" "$env/magick" "$env/pandoc" "$tex/pdflatex"; do
+            test -x "$t" || { echo "missing $t"; exit 1; }
+          done
+          command -v soffice >/dev/null || { echo "missing soffice"; exit 1; }
+          echo "$env" >> "$GITHUB_PATH"
+          echo "$tex" >> "$GITHUB_PATH"
       - name: Check committed tracker
         run: cargo run -q --release --manifest-path tools/fb/Cargo.toml -- tracker --check
       - name: Verify each touched unit
