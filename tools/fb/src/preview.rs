@@ -11,6 +11,8 @@
 //! PDFs are read from git (`git show <rev>:<path>`), not the working tree, so any two refs can be compared.
 //! Writes `<out>/<doc path>/PREVIEW-<id>-p<page>.png`, `<out>/manifest.tsv` (doc, id, page, status, png) and
 //! `<out>/comment.md` (a PR comment; image links are `<url-prefix>/<png>`). Default out: `.overlay/preview/`.
+use crate::diff::{diff_measured, Report, Tol, GATES};
+use crate::measure::{self, Measured, Page};
 use crate::overlay::{all_words, best_page};
 use crate::proc::{capture, pdf_pages, TempDir};
 use crate::{fail, repo_root, Res};
@@ -22,6 +24,8 @@ use std::process::{Command, ExitCode};
 const DPI: &str = "72";
 const OLD: &str = "red";
 const NEW: &str = "#00a000";
+/// How far apart two inked pixels may be and still match, for the ink comparison: a 2 px disk, about 2 pt at DPI 72.
+const NEAR: &str = "Disk:2";
 const MARKER: &str = "<!-- fb-preview -->";
 
 const CLI: &str = "usage: fb preview [--base REF] [--head REF] [--engine typst|latex|docx] [--pages N] [--out DIR] [--url-prefix URL]";
@@ -219,6 +223,204 @@ fn captions(page: usize, nb: usize, na: usize, filed: usize, nf: usize) -> [Stri
     ]
 }
 
+/// The doc folder's `eval.yaml` params.pleading_lines at `rev` (0: not pleading paper), as the checks read it, so the
+/// margin line numbers are page furniture and not text.
+fn pleading_lines(root: &Path, rev: &str, doc: &str) -> usize {
+    git(root, &["show", &format!("{rev}:{doc}/eval.yaml")])
+        .ok()
+        .and_then(|b| serde_yaml::from_slice::<serde_yaml::Value>(&b).ok())
+        .and_then(|v| v["params"]["pleading_lines"].as_u64())
+        .map_or(0, |n| n as usize)
+}
+
+/// `fb diff` of `ours` against the filed pages it was transcribed from: each of our pages is paired with the filed page
+/// sharing the most words (as the images pair them), so a sample that transcribes part of a long filing is compared
+/// with those pages and not failed on page count. Our pages with no matching filed page are left out. None when
+/// either PDF cannot be measured or no page matches.
+fn diff_paired(filed: &Path, ours: &Path, pleading: usize) -> Option<Report> {
+    let (ex, us) = (
+        measure::load_pleading(filed, pleading).ok()?,
+        measure::load_pleading(ours, pleading).ok()?,
+    );
+    let (fw, uw) = (all_words(filed).ok()?, all_words(ours).ok()?);
+    let pairs: Vec<(Page, Page)> = uw
+        .iter()
+        .zip(&us.pages)
+        .filter_map(|(w, u)| {
+            let j = best_page(w, &fw).1;
+            Some((ex.pages.get(j.checked_sub(1)?)?.clone(), u.clone()))
+        })
+        .collect();
+    if pairs.is_empty() {
+        return None;
+    }
+    let (e, u): (Vec<Page>, Vec<Page>) = pairs.into_iter().unzip();
+    Some(diff_measured(
+        &Measured { pages: e, ..ex },
+        &Measured { pages: u, ..us },
+        &Tol::load(),
+    ))
+}
+
+/// Ink compared with the filed example, informational only (it gates nothing): (ink pixels with no ink of the other
+/// side within NEAR, ink pixels of both sides) for each of our pages (1-based), each against the filed page sharing the most words (the
+/// pairing the images use; a page with no matching filed page is left out). Both pages are rastered at DPI,
+/// thresholded at 50%, the filed page scaled to ours. None when nothing could be measured.
+fn ink_counts(
+    ours: &Path,
+    filed: &Path,
+    fw: &[BTreeSet<String>],
+    t: &Path,
+    tag: &str,
+) -> Option<Vec<(usize, f64, f64)>> {
+    let uw = all_words(ours).ok()?;
+    uw.iter()
+        .enumerate()
+        .filter(|(_, w)| best_page(w, fw).1 > 0)
+        .map(|(i, w)| {
+            let j = best_page(w, fw).1;
+            let a = raster(ours, i + 1, &t.join(format!("ink-{tag}-{i}"))).ok()?;
+            let b = raster(filed, j, &t.join(format!("ink-{tag}-f{i}"))).ok()?;
+            let geo = geometry(&a).ok()?;
+            let (gw, gh) = geo.split_once('x')?;
+            let area = gw.parse::<f64>().ok()? * gh.parse::<f64>().ok()?;
+            // images 0 and 1: the two pages thresholded (ink black); 2 and 3: the same with ink grown by NEAR.
+            // fx clamps to [0, 1], so a sum of two 0/1 terms is halved and the count doubled back.
+            let count = |expr: &str| -> Option<f64> {
+                let mut c = Command::new("magick");
+                c.arg(&a).args(["-threshold", "50%", "("]).arg(&b);
+                c.args(["-resize", &format!("{geo}!"), "-threshold", "50%", ")"]);
+                c.args(["(", "-clone", "0", "-morphology", "Erode", NEAR, ")"]);
+                c.args(["(", "-clone", "1", "-morphology", "Erode", NEAR, ")"]);
+                let o = capture(c.args(["-fx", expr, "-format", "%[fx:mean]", "info:"])).ok()?;
+                String::from_utf8_lossy(&o.stdout)
+                    .trim()
+                    .parse::<f64>()
+                    .ok()
+                    .map(|m| 2.0 * m * area)
+            };
+            let lone = count("((u[0]<0.5)*(u[3]>0.5)+(u[1]<0.5)*(u[2]>0.5))/2")?;
+            let ink = count("((u[0]<0.5)+(u[1]<0.5))/2")?;
+            Some((i + 1, lone, ink))
+        })
+        .collect()
+}
+
+/// The (lone ink, all ink) of the pages `keep` selects; None when they hold no ink.
+fn ink_sum(
+    pages: Option<&Vec<(usize, f64, f64)>>,
+    keep: &dyn Fn(usize) -> bool,
+) -> Option<(f64, f64)> {
+    let (x, u) = pages?
+        .iter()
+        .filter(|(p, _, _)| keep(*p))
+        .fold((0.0, 0.0), |(x, u), (_, a, b)| (x + a, u + b));
+    (u > 0.0).then_some((x, u))
+}
+
+/// One side-by-side of the ink measure: `BEFORE x%; AFTER y%; change` for (lone ink, all ink) pairs.
+fn ink_pair(before: Option<(f64, f64)>, after: Option<(f64, f64)>) -> String {
+    let pct = |c: Option<(f64, f64)>| c.map(|(x, u)| 100.0 * x / u);
+    let show = |p: Option<f64>| p.map_or("not measured".to_string(), |p| format!("{p:.1}%"));
+    let (b, a) = (pct(before), pct(after));
+    let change = match (b, a) {
+        (Some(b), Some(a)) => match a - b {
+            d if d < -0.05 => format!("{d:+.1} points (closer)"),
+            d if d > 0.05 => format!("{d:+.1} points (further)"),
+            _ => "0.0 points (no change)".to_string(),
+        },
+        _ => "no comparison".to_string(),
+    };
+    format!(
+        "BEFORE {}; AFTER {}; this PR: **{change}**",
+        show(b),
+        show(a)
+    )
+}
+
+/// The informational ink paragraph: the whole document, then only the pages this PR changed.
+fn ink_line(
+    whole: [Option<(f64, f64)>; 2],
+    changed: [Option<(f64, f64)>; 2],
+    pages: &[usize],
+) -> String {
+    let list = pages
+        .iter()
+        .map(usize::to_string)
+        .collect::<Vec<_>>()
+        .join(", ");
+    let part = match pages.is_empty() {
+        true => String::new(),
+        false => format!(
+            " Pages this PR changed (p. {list}): {}.",
+            ink_pair(changed[0], changed[1])
+        ),
+    };
+    format!(
+        "Ink mismatch with the filed example (informational, gates nothing; ink with no ink of the other side within \
+         2 pt, over all ink, each page against its closest filed page; lower is closer). Whole document: {}.{part}",
+        ink_pair(whole[0], whole[1])
+    )
+}
+
+/// Where one `fb diff` stops: (gates passed, findings of the failing gate). A full pass is (5, 0).
+fn reach(r: &Report) -> (usize, usize) {
+    match r.pass {
+        true => (GATES.len(), 0),
+        false => (
+            GATES.iter().position(|(g, _)| *g == r.gate).unwrap_or(0),
+            r.findings.len(),
+        ),
+    }
+}
+
+fn describe(r: &Report) -> String {
+    let (gate, n) = reach(r);
+    let cap = if n >= crate::diff::LIST { "+" } else { "" };
+    match GATES.get(gate) {
+        None => "passes all five gates".to_string(),
+        Some((g, name)) => {
+            let first: String = r
+                .findings
+                .first()
+                .map_or(String::new(), |s| s.chars().take(140).collect());
+            match first.trim().is_empty() {
+                true => format!("fails {g} {name} ({n}{cap} findings)"),
+                false => format!(
+                    "fails {g} {name} ({n}{cap} findings; first: `{}`)",
+                    first.trim().replace('`', "'")
+                ),
+            }
+        }
+    }
+}
+
+/// The comment line comparing BEFORE and AFTER with the FILED-EXAMPLE: the gate each reaches and its finding
+/// count, and which way the PR moved. Not a score (EVAL-LOOP R2): a later gate, or fewer findings at the same
+/// gate, is closer; both capped at the listing limit reads as no measured change.
+fn distance_line(before: Option<&Report>, after: Option<&Report>) -> String {
+    let side = |r: Option<&Report>| r.map_or("not measured".to_string(), describe);
+    let verdict = match (before.map(reach), after.map(reach)) {
+        (Some(b), Some(a)) if a.0 != b.0 => match a.0 > b.0 {
+            true => "closer to the filed example (passes a later gate)",
+            false => "further from the filed example (fails an earlier gate)",
+        },
+        (Some(b), Some(a)) if a.1 < b.1 => {
+            "closer to the filed example (fewer findings at the same gate)"
+        }
+        (Some(b), Some(a)) if a.1 > b.1 && b.1 < crate::diff::LIST => {
+            "further from the filed example (more findings at the same gate)"
+        }
+        (Some(_), Some(_)) => "no measured change in distance",
+        _ => "no comparison",
+    };
+    format!(
+        "Distance from the filed example (`fb diff`, each page against the filed page with the closest text; staged gates, no score): BEFORE {}; AFTER {}. **{verdict}.**",
+        side(before),
+        side(after)
+    )
+}
+
 fn geometry(img: &Path) -> Res<String> {
     let o = capture(
         Command::new("magick")
@@ -239,6 +441,8 @@ struct Row {
     page: usize,
     status: &'static str,
     png: String,
+    /// The `fb diff` line for this OUTPUT (empty without a FILED-EXAMPLE or a visual change).
+    distance: String,
 }
 
 /// The rows for one OUTPUT: its changed pages (at most `limit`), or one `unchanged` row.
@@ -260,11 +464,58 @@ fn preview_one(
         root,
         &o.head,
         &format!("{doc}/usage/FILED-EXAMPLE-{id}.pdf"),
-        &t.join("filed.pdf"),
+        &t.join(format!("FILED-EXAMPLE-{id}.pdf")),
     )?;
+    // fb diff reads the exemplar's masks from MASKS.json beside it
+    blob(
+        root,
+        &o.head,
+        &format!("{doc}/usage/MASKS.json"),
+        &t.join("MASKS.json"),
+    )?;
+    let pleading = pleading_lines(root, &o.head, doc);
+    let diff_of = |p: &Option<PathBuf>| match (&filed, p) {
+        (Some(f), Some(p)) => diff_paired(f, p, pleading),
+        _ => None,
+    };
     let pages = |p: &Option<PathBuf>| p.as_deref().map_or(0, pdf_pages) as usize;
     let (nb, na) = (pages(&before), pages(&after));
     let filed_words = filed.as_deref().map(all_words).transpose()?;
+    let ink = |p: &Option<PathBuf>, tag: &str| match (&filed, p, &filed_words) {
+        (Some(f), Some(p), Some(fw)) => ink_counts(p, f, fw, t, tag),
+        _ => None,
+    };
+    let (ib, ia) = (ink(&before, "b"), ink(&after, "a"));
+    // a page changed when its two ink rasters differ (or it exists on one side only)
+    let moved = |p: usize| {
+        !same_file(
+            &t.join(format!("ink-b-{}.png", p - 1)),
+            &t.join(format!("ink-a-{}.png", p - 1)),
+        )
+    };
+    let touched: Vec<usize> = ib
+        .iter()
+        .chain(&ia)
+        .flatten()
+        .map(|(p, _, _)| *p)
+        .filter(|p| moved(*p))
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect();
+    let all = |_: usize| true;
+    let only = |p: usize| touched.contains(&p);
+    let distance = match &filed {
+        Some(_) => format!(
+            "{}\n\n{}",
+            ink_line(
+                [ink_sum(ib.as_ref(), &all), ink_sum(ia.as_ref(), &all)],
+                [ink_sum(ib.as_ref(), &only), ink_sum(ia.as_ref(), &only)],
+                &touched,
+            ),
+            distance_line(diff_of(&before).as_ref(), diff_of(&after).as_ref())
+        ),
+        None => String::new(),
+    };
     let after_words = after.as_deref().map(all_words).transpose()?;
     let status = match (&before, &after) {
         (None, _) => "new",
@@ -350,6 +601,7 @@ fn preview_one(
             page,
             status,
             png,
+            distance: distance.clone(),
         });
     }
     Ok(match rows.is_empty() {
@@ -359,6 +611,7 @@ fn preview_one(
             page: 0,
             status: "unchanged",
             png: String::new(),
+            distance: String::new(),
         }],
         false => rows,
     })
@@ -401,6 +654,14 @@ fn heading(r: &Row, court: &str) -> String {
     format!("\n### {court} · {kind} · {what}\n\n`{}`\n\n", r.doc)
 }
 
+/// The distance paragraph under an OUTPUT's heading, if any.
+fn dist(r: &Row) -> String {
+    match r.distance.is_empty() {
+        true => String::new(),
+        false => format!("{}\n\n", r.distance),
+    }
+}
+
 /// The PR comment for `rows`, grouped by OUTPUT, images linked under `prefix`.
 fn comment(
     rows: &[Row],
@@ -421,7 +682,7 @@ fn comment(
         .fold((String::new(), String::new()), |(acc, last), r| {
             let key = format!("{}\t{}", r.doc, r.id);
             let title = (key != last)
-                .then(|| heading(r, &court(&r.doc)))
+                .then(|| heading(r, &court(&r.doc)) + &dist(r))
                 .unwrap_or_default();
             let line = match (r.id.as_str(), r.status) {
                 ("", _) => "Every rendered OUTPUT is byte-identical to BEFORE: no visual change.\n"
@@ -478,6 +739,7 @@ pub fn main(args: &[String]) -> Res<ExitCode> {
                     page: 0,
                     status: "unchanged",
                     png: String::new(),
+                    distance: String::new(),
                 }),
         )
         .collect();
@@ -561,6 +823,7 @@ mod tests {
                 page: 1,
                 status: "changed",
                 png: "courts/a/PREVIEW-complaint-p1.png".into(),
+                distance: "D".into(),
             },
             Row {
                 doc: "courts/a".into(),
@@ -568,6 +831,7 @@ mod tests {
                 page: 3,
                 status: "changed",
                 png: "courts/a/PREVIEW-complaint-p3.png".into(),
+                distance: "D".into(),
             },
             Row {
                 doc: "courts/b".into(),
@@ -575,6 +839,7 @@ mod tests {
                 page: 0,
                 status: "unchanged",
                 png: String::new(),
+                distance: String::new(),
             },
         ];
         let court = |d: &str| format!("Court {}", &d[7..]);
@@ -586,6 +851,7 @@ mod tests {
                 .count(),
             1
         );
+        assert!(c.contains("`courts/a`\n\nD\n\n![page 1]"));
         assert!(c.contains("![page 3](https://x/y/courts/a/PREVIEW-complaint-p3.png)"));
         assert!(c.contains("### Court b · b · sample `answer`\n\n`courts/b`\n\nNo visual change."));
         let t = Row {
@@ -594,11 +860,78 @@ mod tests {
             page: 0,
             status: "unchanged",
             png: String::new(),
+            distance: String::new(),
         };
         assert!(comment(&[t], "typst", ".", ("a", "b"), &court)
             .contains("· motion-brief · template files changed"));
         assert!(comment(&[], "typst", ".", ("a", "b"), &court)
             .contains("No template or committed OUTPUT pdf changed."));
+    }
+
+    #[test]
+    fn distance_names_the_gate_and_the_direction() {
+        let r = |pass: bool, gate: &'static str, n: usize| Report {
+            pass,
+            gate,
+            findings: vec![String::new(); n],
+        };
+        let l = distance_line(Some(&r(false, "G2", 4)), Some(&r(false, "G3", 9)));
+        assert!(l.contains("BEFORE fails G2 content and order (4 findings); AFTER fails G3 line breaks and line positions (9 findings)."));
+        assert!(l.contains("**closer to the filed example (passes a later gate).**"));
+        assert!(
+            distance_line(Some(&r(false, "G3", 9)), Some(&r(false, "G1", 1)))
+                .contains("further from the filed example (fails an earlier gate)")
+        );
+        assert!(
+            distance_line(Some(&r(false, "G3", 9)), Some(&r(false, "G3", 2)))
+                .contains("closer to the filed example (fewer findings")
+        );
+        assert!(
+            distance_line(Some(&r(false, "G3", 2)), Some(&r(false, "G3", 9)))
+                .contains("further from the filed example (more findings")
+        );
+        let cap = crate::diff::LIST;
+        let l = distance_line(Some(&r(false, "G3", cap)), Some(&r(false, "G3", cap)));
+        assert!(l.contains(&format!("({cap}+ findings)")) && l.contains("no measured change"));
+        assert!(
+            distance_line(Some(&r(false, "G4", 1)), Some(&r(true, "G4", 0)))
+                .contains("AFTER passes all five gates")
+        );
+        let one = Report {
+            pass: false,
+            gate: "G1",
+            findings: vec!["p.1 left `x` +3.2 pt".into()],
+        };
+        assert!(describe(&one).ends_with("(1 findings; first: `p.1 left 'x' +3.2 pt`)"));
+        assert!(distance_line(None, Some(&r(true, "G4", 0))).contains("BEFORE not measured"));
+    }
+
+    #[test]
+    fn ink_line_states_both_sides_and_the_change() {
+        let l = ink_pair(Some((40.0, 100.0)), Some((30.0, 100.0)));
+        assert_eq!(
+            l,
+            "BEFORE 40.0%; AFTER 30.0%; this PR: **-10.0 points (closer)**"
+        );
+        assert!(
+            ink_pair(Some((30.0, 100.0)), Some((45.0, 100.0))).contains("+15.0 points (further)")
+        );
+        assert!(ink_pair(Some((30.0, 100.0)), Some((30.01, 100.0)))
+            .contains("**0.0 points (no change)**"));
+        assert!(ink_pair(None, Some((1.0, 4.0)))
+            .contains("BEFORE not measured; AFTER 25.0%; this PR: **no comparison**"));
+        let w = [Some((40.0, 100.0)), Some((39.0, 100.0))];
+        let c = [Some((8.0, 10.0)), Some((2.0, 10.0))];
+        let l = ink_line(w, c, &[1, 3]);
+        assert!(l.contains("gates nothing"));
+        assert!(l.contains(
+            "Whole document: BEFORE 40.0%; AFTER 39.0%; this PR: **-1.0 points (closer)**."
+        ));
+        assert!(l.ends_with("Pages this PR changed (p. 1, 3): BEFORE 80.0%; AFTER 20.0%; this PR: **-60.0 points (closer)**."));
+        assert!(!ink_line(w, c, &[]).contains("Pages this PR changed"));
+        let pages = vec![(1, 1.0, 10.0), (2, 3.0, 10.0)];
+        assert_eq!(ink_sum(Some(&pages), &|p| p == 2), Some((3.0, 10.0)));
+        assert_eq!(ink_sum(Some(&pages), &|_| false), None);
     }
 
     #[test]
