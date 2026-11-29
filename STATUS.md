@@ -1236,7 +1236,7 @@ One row per doc-type folder (`COURT/<doctype>/`), plus the court folder itself a
 | waed | [complaint](courts/ninth-circuit/washington/federal/eastern-district/complaint) | yes | 1 | yes | 2 | up for review | **complete** |
 | waed | [motion-brief](courts/ninth-circuit/washington/federal/eastern-district/motion-brief) | yes | 1 | yes | 1 | up for review | **complete** |
 | wawd | [complaint](courts/ninth-circuit/washington/federal/western-district/complaint) | yes | 1 | yes | 2 | up for review | **complete** |
-| wawd | [motion-brief](courts/ninth-circuit/washington/federal/western-district/motion-brief) | yes | 1 | yes | 1 | up for review | **complete** |
+| wawd | [motion-brief](courts/ninth-circuit/washington/federal/western-district/motion-brief) | yes | 1 | yes | 3 | up for review | **complete** |
 | alaskactapp | [amicus-brief](courts/ninth-circuit/alaska/state/court-of-appeals/amicus-brief) | yes | 1 | yes | 1 | up for review | **complete** |
 | alaska | [amicus-brief](courts/ninth-circuit/alaska/state/supreme-court/amicus-brief) | yes | 1 | yes | 1 | up for review | **complete** |
 | alaska | [answering-brief](courts/ninth-circuit/alaska/state/supreme-court/answering-brief) | yes | 1 | yes | 1 | up for review | **complete** |
