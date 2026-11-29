@@ -263,7 +263,7 @@ fn diff_paired(filed: &Path, ours: &Path, pleading: usize) -> Option<Report> {
 }
 
 /// Ink compared with the filed example, informational only (it gates nothing): (ink pixels with no ink of the other
-/// side within NEAR, ink pixels of both sides), summed over our pages, each against the filed page sharing the most words (the
+/// side within NEAR, ink pixels of both sides) for each of our pages (1-based), each against the filed page sharing the most words (the
 /// pairing the images use; a page with no matching filed page is left out). Both pages are rastered at DPI,
 /// thresholded at 50%, the filed page scaled to ours. None when nothing could be measured.
 fn ink_counts(
@@ -272,16 +272,13 @@ fn ink_counts(
     fw: &[BTreeSet<String>],
     t: &Path,
     tag: &str,
-) -> Option<(f64, f64)> {
+) -> Option<Vec<(usize, f64, f64)>> {
     let uw = all_words(ours).ok()?;
-    let counted = uw
-        .iter()
+    uw.iter()
         .enumerate()
-        .try_fold((0.0, 0.0, 0usize), |(x, u, k), (i, w)| {
+        .filter(|(_, w)| best_page(w, fw).1 > 0)
+        .map(|(i, w)| {
             let j = best_page(w, fw).1;
-            if j == 0 {
-                return Some((x, u, k));
-            }
             let a = raster(ours, i + 1, &t.join(format!("ink-{tag}-{i}"))).ok()?;
             let b = raster(filed, j, &t.join(format!("ink-{tag}-f{i}"))).ok()?;
             let geo = geometry(&a).ok()?;
@@ -304,33 +301,65 @@ fn ink_counts(
             };
             let lone = count("((u[0]<0.5)*(u[3]>0.5)+(u[1]<0.5)*(u[2]>0.5))/2")?;
             let ink = count("((u[0]<0.5)+(u[1]<0.5))/2")?;
-            Some((x + lone, u + ink, k + 1))
-        })?;
-    (counted.2 > 0 && counted.1 > 0.0).then_some((counted.0, counted.1))
+            Some((i + 1, lone, ink))
+        })
+        .collect()
 }
 
-/// The informational ink line: differing ink over all ink, BEFORE and AFTER, and the change this PR makes.
-fn ink_line(before: Option<(f64, f64)>, after: Option<(f64, f64)>) -> String {
+/// The (lone ink, all ink) of the pages `keep` selects; None when they hold no ink.
+fn ink_sum(
+    pages: Option<&Vec<(usize, f64, f64)>>,
+    keep: &dyn Fn(usize) -> bool,
+) -> Option<(f64, f64)> {
+    let (x, u) = pages?
+        .iter()
+        .filter(|(p, _, _)| keep(*p))
+        .fold((0.0, 0.0), |(x, u), (_, a, b)| (x + a, u + b));
+    (u > 0.0).then_some((x, u))
+}
+
+/// One side-by-side of the ink measure: `BEFORE x%; AFTER y%; change` for (lone ink, all ink) pairs.
+fn ink_pair(before: Option<(f64, f64)>, after: Option<(f64, f64)>) -> String {
     let pct = |c: Option<(f64, f64)>| c.map(|(x, u)| 100.0 * x / u);
     let show = |p: Option<f64>| p.map_or("not measured".to_string(), |p| format!("{p:.1}%"));
     let (b, a) = (pct(before), pct(after));
     let change = match (b, a) {
-        (Some(b), Some(a)) => {
-            let d = a - b;
-            let way = match d {
-                d if d < -0.05 => "closer",
-                d if d > 0.05 => "further",
-                _ => "no change",
-            };
-            format!("{d:+.1} points ({way})")
-        }
+        (Some(b), Some(a)) => match a - b {
+            d if d < -0.05 => format!("{d:+.1} points (closer)"),
+            d if d > 0.05 => format!("{d:+.1} points (further)"),
+            _ => "0.0 points (no change)".to_string(),
+        },
         _ => "no comparison".to_string(),
     };
     format!(
-        "Ink mismatch with the filed example (informational, gates nothing; ink with no ink of the other side within 2 pt, \
-         over all ink, each page against its closest filed page; lower is closer): BEFORE {}; AFTER {}; this PR: **{change}**.",
+        "BEFORE {}; AFTER {}; this PR: **{change}**",
         show(b),
         show(a)
+    )
+}
+
+/// The informational ink paragraph: the whole document, then only the pages this PR changed.
+fn ink_line(
+    whole: [Option<(f64, f64)>; 2],
+    changed: [Option<(f64, f64)>; 2],
+    pages: &[usize],
+) -> String {
+    let list = pages
+        .iter()
+        .map(usize::to_string)
+        .collect::<Vec<_>>()
+        .join(", ");
+    let part = match pages.is_empty() {
+        true => String::new(),
+        false => format!(
+            " Pages this PR changed (p. {list}): {}.",
+            ink_pair(changed[0], changed[1])
+        ),
+    };
+    format!(
+        "Ink mismatch with the filed example (informational, gates nothing; ink with no ink of the other side within \
+         2 pt, over all ink, each page against its closest filed page; lower is closer). Whole document: {}.{part}",
+        ink_pair(whole[0], whole[1])
     )
 }
 
@@ -456,10 +485,33 @@ fn preview_one(
         (Some(f), Some(p), Some(fw)) => ink_counts(p, f, fw, t, tag),
         _ => None,
     };
+    let (ib, ia) = (ink(&before, "b"), ink(&after, "a"));
+    // a page changed when its two ink rasters differ (or it exists on one side only)
+    let moved = |p: usize| {
+        !same_file(
+            &t.join(format!("ink-b-{}.png", p - 1)),
+            &t.join(format!("ink-a-{}.png", p - 1)),
+        )
+    };
+    let touched: Vec<usize> = ib
+        .iter()
+        .chain(&ia)
+        .flatten()
+        .map(|(p, _, _)| *p)
+        .filter(|p| moved(*p))
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect();
+    let all = |_: usize| true;
+    let only = |p: usize| touched.contains(&p);
     let distance = match &filed {
         Some(_) => format!(
             "{}\n\n{}",
-            ink_line(ink(&before, "b"), ink(&after, "a")),
+            ink_line(
+                [ink_sum(ib.as_ref(), &all), ink_sum(ia.as_ref(), &all)],
+                [ink_sum(ib.as_ref(), &only), ink_sum(ia.as_ref(), &only)],
+                &touched,
+            ),
             distance_line(diff_of(&before).as_ref(), diff_of(&after).as_ref())
         ),
         None => String::new(),
@@ -856,15 +908,30 @@ mod tests {
 
     #[test]
     fn ink_line_states_both_sides_and_the_change() {
-        let l = ink_line(Some((40.0, 100.0)), Some((30.0, 100.0)));
-        assert!(l.contains("BEFORE 40.0%; AFTER 30.0%; this PR: **-10.0 points (closer)**."));
-        assert!(
-            ink_line(Some((30.0, 100.0)), Some((45.0, 100.0))).contains("+15.0 points (further)")
+        let l = ink_pair(Some((40.0, 100.0)), Some((30.0, 100.0)));
+        assert_eq!(
+            l,
+            "BEFORE 40.0%; AFTER 30.0%; this PR: **-10.0 points (closer)**"
         );
-        assert!(ink_line(Some((30.0, 100.0)), Some((30.01, 100.0))).contains("(no change)"));
-        assert!(ink_line(None, Some((1.0, 4.0)))
+        assert!(
+            ink_pair(Some((30.0, 100.0)), Some((45.0, 100.0))).contains("+15.0 points (further)")
+        );
+        assert!(ink_pair(Some((30.0, 100.0)), Some((30.01, 100.0)))
+            .contains("**0.0 points (no change)**"));
+        assert!(ink_pair(None, Some((1.0, 4.0)))
             .contains("BEFORE not measured; AFTER 25.0%; this PR: **no comparison**"));
-        assert!(ink_line(None, None).contains("gates nothing"));
+        let w = [Some((40.0, 100.0)), Some((39.0, 100.0))];
+        let c = [Some((8.0, 10.0)), Some((2.0, 10.0))];
+        let l = ink_line(w, c, &[1, 3]);
+        assert!(l.contains("gates nothing"));
+        assert!(l.contains(
+            "Whole document: BEFORE 40.0%; AFTER 39.0%; this PR: **-1.0 points (closer)**."
+        ));
+        assert!(l.ends_with("Pages this PR changed (p. 1, 3): BEFORE 80.0%; AFTER 20.0%; this PR: **-60.0 points (closer)**."));
+        assert!(!ink_line(w, c, &[]).contains("Pages this PR changed"));
+        let pages = vec![(1, 1.0, 10.0), (2, 3.0, 10.0)];
+        assert_eq!(ink_sum(Some(&pages), &|p| p == 2), Some((3.0, 10.0)));
+        assert_eq!(ink_sum(Some(&pages), &|_| false), None);
     }
 
     #[test]
