@@ -8,7 +8,7 @@
 \usepackage{newtxtext,newtxmath}
 % the page (layout.yaml margin); the page number's baseline 54.2 bp below the text, where typst sets it; the text
 % block 0.05 bp wider at the right than typst's, the measured drift of the face's advances (gen.rs latex_bias)
-\usepackage[letterpaper,top=72bp,bottom=72bp,left=108bp,right=71.95bp,headheight=0pt,headsep=0pt,footskip=54.2bp]{geometry}
+\usepackage[letterpaper,top=72bp,bottom=72bp,left=72bp,right=71.95bp,headheight=0pt,headsep=0pt,footskip=54.2bp]{geometry}
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
 \usepackage{xengine} % lib/latex/xengine.sty, inlined by fb render
@@ -24,37 +24,37 @@
   \def\@oddfoot{\reset@font\xe@lines{10}{12}\vbox to0pt{\vss\csname xd@foot\endcsname}}\let\@evenfoot\@oddfoot}
 \pagestyle{plain}
 % pleading paper (layout.yaml pleading): the numbers 1 to 27, one a 24 bp line from 72 bp, right-aligned on
-% 72 bp, and 3 rule(s) the page's height; every page's background (lib/typst/xdoc.typ pleading-paper)
+% 36 bp, and 3 rule(s) the page's height; every page's background (lib/typst/xdoc.typ pleading-paper)
 \AddToHook{shipout/background}{\begingroup\setlength\unitlength{1bp}\normalfont\fontsize{12bp}{0bp}\selectfont
-  \put(72,-91.2){\llap{1}}
-  \put(72,-115.2){\llap{2}}
-  \put(72,-139.2){\llap{3}}
-  \put(72,-163.2){\llap{4}}
-  \put(72,-187.2){\llap{5}}
-  \put(72,-211.2){\llap{6}}
-  \put(72,-235.2){\llap{7}}
-  \put(72,-259.2){\llap{8}}
-  \put(72,-283.2){\llap{9}}
-  \put(72,-307.2){\llap{10}}
-  \put(72,-331.2){\llap{11}}
-  \put(72,-355.2){\llap{12}}
-  \put(72,-379.2){\llap{13}}
-  \put(72,-403.2){\llap{14}}
-  \put(72,-427.2){\llap{15}}
-  \put(72,-451.2){\llap{16}}
-  \put(72,-475.2){\llap{17}}
-  \put(72,-499.2){\llap{18}}
-  \put(72,-523.2){\llap{19}}
-  \put(72,-547.2){\llap{20}}
-  \put(72,-571.2){\llap{21}}
-  \put(72,-595.2){\llap{22}}
-  \put(72,-619.2){\llap{23}}
-  \put(72,-643.2){\llap{24}}
-  \put(72,-667.2){\llap{25}}
-  \put(72,-691.2){\llap{26}}
-  \put(72,-715.2){\llap{27}}
-  \put(93.225,-792){\rule{0.75bp}{792bp}}
-  \put(96.125,-792){\rule{0.75bp}{792bp}}
+  \put(36,-91.2){\llap{1}}
+  \put(36,-115.2){\llap{2}}
+  \put(36,-139.2){\llap{3}}
+  \put(36,-163.2){\llap{4}}
+  \put(36,-187.2){\llap{5}}
+  \put(36,-211.2){\llap{6}}
+  \put(36,-235.2){\llap{7}}
+  \put(36,-259.2){\llap{8}}
+  \put(36,-283.2){\llap{9}}
+  \put(36,-307.2){\llap{10}}
+  \put(36,-331.2){\llap{11}}
+  \put(36,-355.2){\llap{12}}
+  \put(36,-379.2){\llap{13}}
+  \put(36,-403.2){\llap{14}}
+  \put(36,-427.2){\llap{15}}
+  \put(36,-451.2){\llap{16}}
+  \put(36,-475.2){\llap{17}}
+  \put(36,-499.2){\llap{18}}
+  \put(36,-523.2){\llap{19}}
+  \put(36,-547.2){\llap{20}}
+  \put(36,-571.2){\llap{21}}
+  \put(36,-595.2){\llap{22}}
+  \put(36,-619.2){\llap{23}}
+  \put(36,-643.2){\llap{24}}
+  \put(36,-667.2){\llap{25}}
+  \put(36,-691.2){\llap{26}}
+  \put(36,-715.2){\llap{27}}
+  \put(57.225,-792){\rule{0.75bp}{792bp}}
+  \put(60.125,-792){\rule{0.75bp}{792bp}}
   \put(546.825,-792){\rule{0.75bp}{792bp}}
 \endgroup}
 % lists: the number or bullet in a 36 bp box at the margin, the text hanging after it

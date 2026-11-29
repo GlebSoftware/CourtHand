@@ -14,3 +14,25 @@ Public court record (PACER RECAP copy on CourtListener). Fetched 2026-10-14. Use
 - Text layer: yes (Times New Roman fonts embedded)
 
 Second filer: not collected in this pass. Only one defense motion to dismiss with a memorandum was found in the search (CourtListener RECAP, `type=r`, `court=wawd`, `q="MOTION to dismiss"`, filed 2026-08-01 to 2026-10-13). The second-filer check that EVAL-LOOP's tier-2 rule asks for is therefore not met; see README.md.
+
+- File: `FILED-EXAMPLE-motion-brief-2.pdf`
+- Court: United States District Court, Western District of Washington (Seattle)
+- Case: *Ted Entertainment, Inc. v. Amazon.com, Inc.*
+- Docket: No. 2:26-cv-01134-JNW (Document 17)
+- Document: Defendant Amazon.com, Inc.'s Motion to Dismiss Plaintiffs' First Amended Class Action Complaint (30 pages)
+- Filer: Defendant Amazon.com, Inc., through Latham & Watkins LLP and DLA Piper LLP (US)
+- Date filed: 2026-07-28
+- CourtListener / RECAP PDF: https://storage.courtlistener.com/recap/gov.uscourts.wawd.360688/gov.uscourts.wawd.360688.17.0.pdf
+- Date retrieved: 2026-11-29
+- Text layer: yes
+
+- File: `FILED-EXAMPLE-motion-brief-3.pdf`
+- Court: United States District Court, Western District of Washington at Seattle
+- Case: *Bright v. KalshiEX LLC et al.*
+- Docket: No. 2:26-cv-04091-TL (Document 10)
+- Document: Defendants KalshiEX LLC and Kalshi Inc.'s Motion to Dismiss (30 pages)
+- Filer: Defendants KalshiEX LLC and Kalshi Inc., through Duane Morris LLP
+- Date filed: 2026-10-30
+- CourtListener / RECAP PDF: https://storage.courtlistener.com/recap/gov.uscourts.wawd.370728/gov.uscourts.wawd.370728.10.0.pdf
+- Date retrieved: 2026-11-29
+- Text layer: yes

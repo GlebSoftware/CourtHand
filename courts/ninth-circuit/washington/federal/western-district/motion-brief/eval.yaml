@@ -6,16 +6,19 @@ params:
   # pleading paper (LCR 10(e)(5): line numbers in the left margin): the numbered lines a page; the checks read the
   # margin numbers 1..27 as page furniture, not body text
   pleading_lines: 27
-  # DEF-COVER-002 against FILED-EXAMPLE-motion-brief.pdf (Manatt, Phelps & Phillips; the only exemplar): one filer's
-  # caption. LCR 10(e)(2) and FRCP 10(a) ask for the court's name, the parties, the case number and the title, and set
-  # no indent or rule; ours rules the parties' column at its right and foot (the base's caption) and sets each party's
-  # designation 2 in in.
+  # DEF-COVER-002 is checked against the Manatt same-id filing; the page-one convention was re-judged against two more
+  # filers (Latham/DLA Piper and Duane Morris) on 2026-11-29. LCR 10(e)(2) and FRCP 10(a) require the court name,
+  # parties, case number and title, but prescribe no box, title underline, heading weight or party indent. All three
+  # use a ruled party column; two use regular-weight court headings, no title underline and title-case “Case No.”.
+  # The 1 in text margin, regular heading and title-case case number now follow those shared conventions.
   cover_structure_accepted:
     - finding: 'alignment: "Defendants." is indented'
-      reason: "the designation 2 in into the 3.1 in party column (read as centred there); the exemplar's deeper indent is its filer's, no rule sets one"
+      reason: "all three filers center the party designation within the party column; the 2 in offset is a neutral centered treatment, and no rule sets a different indent"
     - finding: 'rules: between "CLASS ACTION COMPLAINT"'
-      reason: "the exemplar rules its caption's right column under the title; ours rules the parties' column at its foot (FRCP 10(a) caption, the base's), as LCR 10(e)(2) leaves open"
+      reason: "all three exemplars use a ruled party column and none rules the motion title; the box extent is an open caption choice under LCR 10(e)(2)"
     - finding: 'rules: between "NOTED FOR MOTION CALENDAR:"'
-      reason: "the foot rule of our parties' column, which ends beside the caption notes; the exemplar's column ends higher"
+      reason: "all three exemplars close the ruled party column below its parties; LCR 10(e)(2) leaves the box extent open"
     - finding: 'rules: between "Date Removed: August 31, 2026"'
-      reason: "the exemplar rules its footer; LCR 10(e)(3) asks for the bottom notation's text, not a rule"
+      reason: "this date-removed note occurs only in the same-id filing; LCR 10(e)(3) specifies the notation's text and page number, not a rule"
+    - finding: 'rules: between "ORAL ARGUMENT REQUESTED" and "Action Filed: July 24, 2026"'
+      reason: "the same-id filing has two additional date notes, so its party box ends before the right-column notes do; all three exemplars use a ruled party column, and LCR 10(e)(2) leaves its extent open"

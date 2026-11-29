@@ -37,8 +37,8 @@ return require("latex.xdoc")({
   ["pleading"] = {
     ["lines"] = 27,
     ["rules"] = {
-      93.6,
-      96.5,
+      57.6,
+      60.5,
       547.2,
     },
   },
@@ -76,26 +76,22 @@ return require("latex.xdoc")({
     {
       ["text"] = "{judge|}",
       ["align"] = "right",
-      ["bold"] = true,
       ["pitch"] = "body",
     },
     {
       ["text"] = "{xd.court}",
       ["align"] = "center",
-      ["bold"] = true,
       ["pitch"] = "body",
       ["above"] = 120,
     },
     {
       ["text"] = "{xd.district}",
       ["align"] = "center",
-      ["bold"] = true,
       ["pitch"] = "body",
     },
     {
       ["text"] = "{location}",
       ["align"] = "center",
-      ["bold"] = true,
       ["upper"] = true,
       ["pitch"] = "body",
     },
@@ -196,7 +192,7 @@ return require("latex.xdoc")({
   },
   ["keep_with_closing"] = false,
   ["margin"] = {
-    ["left"] = 108,
+    ["left"] = 72,
     ["top"] = 72,
     ["bottom"] = 72,
     ["right"] = 72,
