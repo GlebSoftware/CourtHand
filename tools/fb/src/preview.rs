@@ -24,6 +24,8 @@ use std::process::{Command, ExitCode};
 const DPI: &str = "72";
 const OLD: &str = "red";
 const NEW: &str = "#00a000";
+/// How far apart two inked pixels may be and still match, for the ink comparison: a 2 px disk, about 2 pt at DPI 72.
+const NEAR: &str = "Disk:2";
 const MARKER: &str = "<!-- fb-preview -->";
 
 const CLI: &str = "usage: fb preview [--base REF] [--head REF] [--engine typst|latex|docx] [--pages N] [--out DIR] [--url-prefix URL]";
@@ -260,8 +262,8 @@ fn diff_paired(filed: &Path, ours: &Path, pleading: usize) -> Option<Report> {
     ))
 }
 
-/// Ink compared with the filed example, informational only (it gates nothing): (pixels inked on exactly one side,
-/// pixels inked on either side), summed over our pages, each against the filed page sharing the most words (the
+/// Ink compared with the filed example, informational only (it gates nothing): (ink pixels with no ink of the other
+/// side within NEAR, ink pixels of both sides), summed over our pages, each against the filed page sharing the most words (the
 /// pairing the images use; a page with no matching filed page is left out). Both pages are rastered at DPI,
 /// thresholded at 50%, the filed page scaled to ours. None when nothing could be measured.
 fn ink_counts(
@@ -285,32 +287,24 @@ fn ink_counts(
             let geo = geometry(&a).ok()?;
             let (gw, gh) = geo.split_once('x')?;
             let area = gw.parse::<f64>().ok()? * gh.parse::<f64>().ok()?;
-            // white pixels after composing the two thresholded pages (ink is black)
-            let white = |op: &str| -> Option<f64> {
-                let o = capture(
-                    Command::new("magick")
-                        .arg(&a)
-                        .args(["-threshold", "50%", "("])
-                        .arg(&b)
-                        .args(["-resize", &format!("{geo}!"), "-threshold", "50%", ")"])
-                        .args([
-                            "-compose",
-                            op,
-                            "-composite",
-                            "-format",
-                            "%[fx:mean]",
-                            "info:",
-                        ]),
-                )
-                .ok()?;
+            // images 0 and 1: the two pages thresholded (ink black); 2 and 3: the same with ink grown by NEAR.
+            // fx clamps to [0, 1], so a sum of two 0/1 terms is halved and the count doubled back.
+            let count = |expr: &str| -> Option<f64> {
+                let mut c = Command::new("magick");
+                c.arg(&a).args(["-threshold", "50%", "("]).arg(&b);
+                c.args(["-resize", &format!("{geo}!"), "-threshold", "50%", ")"]);
+                c.args(["(", "-clone", "0", "-morphology", "Erode", NEAR, ")"]);
+                c.args(["(", "-clone", "1", "-morphology", "Erode", NEAR, ")"]);
+                let o = capture(c.args(["-fx", expr, "-format", "%[fx:mean]", "info:"])).ok()?;
                 String::from_utf8_lossy(&o.stdout)
                     .trim()
                     .parse::<f64>()
                     .ok()
-                    .map(|m| m * area)
+                    .map(|m| 2.0 * m * area)
             };
-            // difference: white where exactly one side is inked; darken: white where neither is
-            Some((x + white("difference")?, u + area - white("darken")?, k + 1))
+            let lone = count("((u[0]<0.5)*(u[3]>0.5)+(u[1]<0.5)*(u[2]>0.5))/2")?;
+            let ink = count("((u[0]<0.5)+(u[1]<0.5))/2")?;
+            Some((x + lone, u + ink, k + 1))
         })?;
     (counted.2 > 0 && counted.1 > 0.0).then_some((counted.0, counted.1))
 }
@@ -333,8 +327,8 @@ fn ink_line(before: Option<(f64, f64)>, after: Option<(f64, f64)>) -> String {
         _ => "no comparison".to_string(),
     };
     format!(
-        "Ink mismatch with the filed example (informational, gates nothing; ink on only one side / ink on either, each \
-         page against its closest filed page; lower is closer): BEFORE {}; AFTER {}; this PR: **{change}**.",
+        "Ink mismatch with the filed example (informational, gates nothing; ink with no ink of the other side within 2 pt, \
+         over all ink, each page against its closest filed page; lower is closer): BEFORE {}; AFTER {}; this PR: **{change}**.",
         show(b),
         show(a)
     )
