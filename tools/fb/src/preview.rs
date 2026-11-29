@@ -260,6 +260,86 @@ fn diff_paired(filed: &Path, ours: &Path, pleading: usize) -> Option<Report> {
     ))
 }
 
+/// Ink compared with the filed example, informational only (it gates nothing): (pixels inked on exactly one side,
+/// pixels inked on either side), summed over our pages, each against the filed page sharing the most words (the
+/// pairing the images use; a page with no matching filed page is left out). Both pages are rastered at DPI,
+/// thresholded at 50%, the filed page scaled to ours. None when nothing could be measured.
+fn ink_counts(
+    ours: &Path,
+    filed: &Path,
+    fw: &[BTreeSet<String>],
+    t: &Path,
+    tag: &str,
+) -> Option<(f64, f64)> {
+    let uw = all_words(ours).ok()?;
+    let counted = uw
+        .iter()
+        .enumerate()
+        .try_fold((0.0, 0.0, 0usize), |(x, u, k), (i, w)| {
+            let j = best_page(w, fw).1;
+            if j == 0 {
+                return Some((x, u, k));
+            }
+            let a = raster(ours, i + 1, &t.join(format!("ink-{tag}-{i}"))).ok()?;
+            let b = raster(filed, j, &t.join(format!("ink-{tag}-f{i}"))).ok()?;
+            let geo = geometry(&a).ok()?;
+            let (gw, gh) = geo.split_once('x')?;
+            let area = gw.parse::<f64>().ok()? * gh.parse::<f64>().ok()?;
+            // white pixels after composing the two thresholded pages (ink is black)
+            let white = |op: &str| -> Option<f64> {
+                let o = capture(
+                    Command::new("magick")
+                        .arg(&a)
+                        .args(["-threshold", "50%", "("])
+                        .arg(&b)
+                        .args(["-resize", &format!("{geo}!"), "-threshold", "50%", ")"])
+                        .args([
+                            "-compose",
+                            op,
+                            "-composite",
+                            "-format",
+                            "%[fx:mean]",
+                            "info:",
+                        ]),
+                )
+                .ok()?;
+                String::from_utf8_lossy(&o.stdout)
+                    .trim()
+                    .parse::<f64>()
+                    .ok()
+                    .map(|m| m * area)
+            };
+            // difference: white where exactly one side is inked; darken: white where neither is
+            Some((x + white("difference")?, u + area - white("darken")?, k + 1))
+        })?;
+    (counted.2 > 0 && counted.1 > 0.0).then_some((counted.0, counted.1))
+}
+
+/// The informational ink line: differing ink over all ink, BEFORE and AFTER, and the change this PR makes.
+fn ink_line(before: Option<(f64, f64)>, after: Option<(f64, f64)>) -> String {
+    let pct = |c: Option<(f64, f64)>| c.map(|(x, u)| 100.0 * x / u);
+    let show = |p: Option<f64>| p.map_or("not measured".to_string(), |p| format!("{p:.1}%"));
+    let (b, a) = (pct(before), pct(after));
+    let change = match (b, a) {
+        (Some(b), Some(a)) => {
+            let d = a - b;
+            let way = match d {
+                d if d < -0.05 => "closer",
+                d if d > 0.05 => "further",
+                _ => "no change",
+            };
+            format!("{d:+.1} points ({way})")
+        }
+        _ => "no comparison".to_string(),
+    };
+    format!(
+        "Ink mismatch with the filed example (informational, gates nothing; ink on only one side / ink on either, each \
+         page against its closest filed page; lower is closer): BEFORE {}; AFTER {}; this PR: **{change}**.",
+        show(b),
+        show(a)
+    )
+}
+
 /// Where one `fb diff` stops: (gates passed, findings of the failing gate). A full pass is (5, 0).
 fn reach(r: &Report) -> (usize, usize) {
     match r.pass {
@@ -375,13 +455,21 @@ fn preview_one(
         (Some(f), Some(p)) => diff_paired(f, p, pleading),
         _ => None,
     };
-    let distance = match &filed {
-        Some(_) => distance_line(diff_of(&before).as_ref(), diff_of(&after).as_ref()),
-        None => String::new(),
-    };
     let pages = |p: &Option<PathBuf>| p.as_deref().map_or(0, pdf_pages) as usize;
     let (nb, na) = (pages(&before), pages(&after));
     let filed_words = filed.as_deref().map(all_words).transpose()?;
+    let ink = |p: &Option<PathBuf>, tag: &str| match (&filed, p, &filed_words) {
+        (Some(f), Some(p), Some(fw)) => ink_counts(p, f, fw, t, tag),
+        _ => None,
+    };
+    let distance = match &filed {
+        Some(_) => format!(
+            "{}\n\n{}",
+            ink_line(ink(&before, "b"), ink(&after, "a")),
+            distance_line(diff_of(&before).as_ref(), diff_of(&after).as_ref())
+        ),
+        None => String::new(),
+    };
     let after_words = after.as_deref().map(all_words).transpose()?;
     let status = match (&before, &after) {
         (None, _) => "new",
@@ -770,6 +858,19 @@ mod tests {
         };
         assert!(describe(&one).ends_with("(1 findings; first: `p.1 left 'x' +3.2 pt`)"));
         assert!(distance_line(None, Some(&r(true, "G4", 0))).contains("BEFORE not measured"));
+    }
+
+    #[test]
+    fn ink_line_states_both_sides_and_the_change() {
+        let l = ink_line(Some((40.0, 100.0)), Some((30.0, 100.0)));
+        assert!(l.contains("BEFORE 40.0%; AFTER 30.0%; this PR: **-10.0 points (closer)**."));
+        assert!(
+            ink_line(Some((30.0, 100.0)), Some((45.0, 100.0))).contains("+15.0 points (further)")
+        );
+        assert!(ink_line(Some((30.0, 100.0)), Some((30.01, 100.0))).contains("(no change)"));
+        assert!(ink_line(None, Some((1.0, 4.0)))
+            .contains("BEFORE not measured; AFTER 25.0%; this PR: **no comparison**"));
+        assert!(ink_line(None, None).contains("gates nothing"));
     }
 
     #[test]
