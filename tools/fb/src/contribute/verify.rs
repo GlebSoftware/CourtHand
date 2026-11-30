@@ -10,6 +10,14 @@ use std::collections::BTreeSet;
 use std::path::Path;
 use std::process::{Command, ExitCode};
 
+/// Files `fb tracker` regenerates from every folder: a unit commits them with its own change, so they are in scope.
+const TRACKER_FILES: [&str; 3] = ["README.md", "STATUS.md", crate::courts::PATH];
+
+/// True when `path` may change in a unit whose folder is `folder`: inside the folder, or a tracker file.
+fn in_scope(path: &str, folder: &str) -> bool {
+    path.starts_with(&format!("{folder}/")) || TRACKER_FILES.contains(&path)
+}
+
 /// PASS/FAIL accumulator that prints each line as the shell version did.
 #[derive(Default)]
 struct Tally {
@@ -309,7 +317,7 @@ pub fn run(ctx: &Ctx, args: &[String]) -> Res<ExitCode> {
         let changed = changed_files(&b)?;
         let stray: Vec<&str> = changed
             .iter()
-            .filter(|c| !c.starts_with(&format!("{f}/")))
+            .filter(|c| !in_scope(c, &f))
             .take(5)
             .map(String::as_str)
             .collect();
@@ -341,5 +349,16 @@ mod tests {
         t.ok("a");
         t.bad("b");
         assert_eq!((t.pass, t.fail), (1, 1));
+    }
+
+    #[test]
+    fn scope_admits_the_folder_and_tracker_files() {
+        let f = "courts/x/motion-brief";
+        assert!(in_scope("courts/x/motion-brief/typst/a.typ", f));
+        assert!(in_scope("STATUS.md", f));
+        assert!(in_scope("data/courts.tsv", f));
+        assert!(!in_scope("courts/x/motion-briefs/a", f));
+        assert!(!in_scope("data/index.json", f));
+        assert!(!in_scope("lib/typst/x.typ", f));
     }
 }
