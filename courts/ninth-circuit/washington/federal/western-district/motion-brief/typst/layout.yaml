@@ -9,13 +9,12 @@ base: /lib/layouts/frcp-motion-brief.yaml
 # contents, the signature and the footer single-spaced at exactly 12 points, half a numbered line.
 pitch: {body: 24, single: 12}
 # LCR 10(d), 10(e)(1) (WAWD-FORM-001, -002): letter paper, one-inch margins; 27 numbered lines of 24 pt fill the 648 pt
-# between the top and bottom margins; a 1.5 in left margin holds the numbers and the rules (LCR 10(e)(5): the numbers
-# at least half an inch left of the text).
-margin: {top: 72, bottom: 72, left: 108, right: 72}
-# LCR 10(e)(5) (WAWD-FORM-004): pleading paper: the numbers 1 to 27 right-aligned on 1 in (half an inch left of the
-# text), one a numbered line from the top margin; a double rule at the text's left (1.3 in and 1.34 in from the page's
-# left edge) and a single one 0.1 in right of the text
-pleading: {lines: 27, rules: [93.6, 96.5, 547.2]}
+# between the top and bottom margins. The three public motion briefs use a 1 in text margin; the line numbers sit
+# at 0.5 in and the rules between them and the text (LCR 10(e)(5): at least 0.5 in of space left of the numbers).
+margin: {top: 72, bottom: 72, left: 72, right: 72}
+# LCR 10(e)(5) (WAWD-FORM-004): pleading paper: the numbers 1 to 27 right-aligned at 0.5 in, one a numbered line from
+# the top margin; a double rule at the text's left and a single one 0.1 in right of the text.
+pleading: {lines: 27, rules: [57.6, 60.5, 547.2]}
 # LCR 10(e)(3) (WAWD-FORM-005): the bottom notation at the left of every page: the paper's abbreviated title (the
 # sample's `footer_title`), then the case number with the page number, 10 pt in 12 pt lines, the last 15.4 pt above
 # the page's foot (anchored there and growing upward), on every page: the cover i, the contents ii, the motion from 1.
@@ -25,7 +24,7 @@ constants:
   district: "WESTERN DISTRICT OF WASHINGTON"
 # LCR 10(e)(1)-(2), 7(b)(4) (WAWD-FORM-002, WAWD-COVER-001, WAWD-CONT-003): the first page: the judge's name on line 1
 # at the right, then no less than three inches above the court title (lines 1 to 6 of the numbered paper), the court's
-# title in bold capitals centred on lines 7 to 9 (the division from the sample's `location`); the caption a line below:
+# title in regular capitals centred on lines 7 to 9 (the division from the sample's `location`); the caption a line below:
 # the parties at the left in a 3.1 in column ruled at its right and foot, each designation 2 in in, "v." 1 in in
 # between them; at the right, after a quarter-inch gutter, the case number, the paper's title in bold below it and
 # the caption's notes in bold (the noting date, "ORAL ARGUMENT REQUESTED", the dates of the action, in the order
@@ -33,10 +32,10 @@ constants:
 # a line of the body pitch), so its first baseline (0.8 of 12 pt down) is the number's (0.8 of 24 pt down) and every
 # single line stands on a number or halfway between two; the contents, the signature and the service's signer alike.
 cover:
-  - {text: "{judge|}", align: right, bold: true, pitch: body}
-  - {text: "{xd.court}", align: center, bold: true, pitch: body, above: 120}
-  - {text: "{xd.district}", align: center, bold: true, pitch: body}
-  - {text: "{location}", align: center, bold: true, upper: true, pitch: body}
+  - {text: "{judge|}", align: right, pitch: body}
+  - {text: "{xd.court}", align: center, pitch: body, above: 120}
+  - {text: "{xd.district}", align: center, pitch: body}
+  - {text: "{location}", align: center, upper: true, pitch: body}
   - columns:
       - width: 223.2
         blocks:

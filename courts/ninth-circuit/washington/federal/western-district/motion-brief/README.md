@@ -55,16 +55,16 @@ On the generic federal district brief (`lib/layouts/frcp-motion-brief.yaml`, fb-
 
 ## Known gaps and open choices
 
-1. **Tier 2 is not judged against two or three filers.** One motion to dismiss with a memorandum was found in the search (CourtListener RECAP, `type=r`, `court=wawd`, filed 2026-08-01 to 2026-10-13); its filer is the only exemplar. A second filer's motion would be needed for the tier-2 rule.
+1. **Caption comparison (2026-11-29).** The Manatt same-id motion is now supplemented by a Latham/DLA Piper motion and a Duane Morris motion, all from W.D. Wash. at Seattle. Across the three, the court heading is regular weight in two, the title is not underlined in two, and the case-number label is “Case No.” in two. The layout now uses regular-weight judge/court headings, a one-inch text margin, and “Case No.”; it already leaves the title un-underlined. The rules prescribe at least three inches above the court title and at least one-inch side margins, but do not specify heading weight, title underline, box extent, or party indent (LCR 10(e)(1)-(2)).
 2. **Excerpt.** The sample transcribes the filing's cover, introduction, relevant allegations, legal standards, Argument I and the start of II, the conclusion, the certificates, the signature and the certificate of service. Argument II (its end), III and IV, and the table of authorities are not transcribed, so the generated contents list only the transcribed headings, at our pages.
 3. **Footer firm block.** LCR 10(e)(3) puts the preparing firm's name, address and telephone at the right of the bottom notation; this filing omits it, and the template does not set one: the shared model's running footer (`page_number.text`) has one column of lines and a `<tab>` for a piece at the right of one line, not a block of lines at the right (a base feature the model lacks; the old template's `footer_firm` is gone).
 4. **The last paragraph is not kept with the signature** (`keep_with_closing: false`): the old template did not keep it either, and with it on, Word's page needle for the last heading (`lib/docx/xdoc.lua` `heading_needle`, called before `xd.last_para` splits the paragraph off) lost the words after "CONCLUSION" and found the word on an earlier page (the contents' CONCLUSION row read 7 in the docx, 10 in typst). A shared docx fix; not made here (court folders only).
 5. **Cover page number.** The filing leaves its cover unnumbered and numbers the contents from i; the template prints i on the cover and ii on the contents (`page_number.cover: numbered`), as LCR 10(e)(3) asks for a page number on each page.
 6. **Footnotes** are not used in the sample (the filing's are in the untranscribed argument); the model sets them at the base's 12 pt.
 7. **Footer type size.** 10 pt in 12 pt lines; see the complaint README, gap 2.
-8. **Caption.** Party column closed by a rule (right and bottom), as in the complaint; DEF-COVER-002's four differences from the exemplar's caption and ruled footer are accepted in `eval.yaml` (one filer's style).
+8. **Caption.** All three exemplars use a party column ruled at the right and foot. The template follows that convention. The exemplar's title-case “Case No.” and the two un-underlined motion titles are followed; the lone Manatt title underline is treated as filer style. LCR 10(e)(3) requires a page number in the bottom notation, so the template retains “– i” on the cover even though these filings use the ECF header for that page number.
 
-## Visual review (Gate 2 record, 2026-10-29)
+## Prior visual review (Gate 2 record, 2026-10-29)
 
 Every page of the three renders was rendered to PNG at 60 dpi (13 each, 39 images); the pod's image viewer could not open them, so each page was read by its text layout (`pdftotext -layout`) against the numbered lines, and the three engines' pages compared by their ink coverage (equal to 0.002 on every page).
 
@@ -75,7 +75,8 @@ Every page of the three renders was rendered to PNG at 60 dpi (13 each, 39 image
 | 3 to 11 | body double spaced on lines 1 to 27, headings on the lines, kept with their text; footer pages 1 to 9 | PASS |
 | 12 | conclusion, certificates, signature block whole on lines 13 to 22 | PASS |
 | 13 | certificate of service, the signer on line 5 at 3.2 in | PASS |
-| 1 | no second filer to judge the caption's convention against (gap 1) | OPEN |
+
+Page-one caption re-judgment (2026-11-29): the three filed examples were rendered and inspected at page 1. The template now uses a 72 pt text edge, regular-weight court/judge headings, and “Case No.”. The 3-inch top spacing remains rule-driven; the un-underlined title matches two of three filings; the boxed party column matches all three. The cover footer keeps its page number to satisfy LCR 10(e)(3). This re-judgment covers page 1 only; the prior all-page review above records the earlier layout.
 
 ## Engines
 
