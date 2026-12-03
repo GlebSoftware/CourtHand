@@ -84,7 +84,7 @@ pub fn matches(root: &Path, index: &Value, q: &str) -> Vec<Court> {
                 .strip_prefix(root)
                 .ok()?
                 .to_string_lossy()
-                .into_owned();
+                .replace('\\', "/");
             (alias.to_lowercase() == q).then(|| Court {
                 alias,
                 path,
@@ -136,7 +136,8 @@ pub fn find_lines(root: &Path, index: &Value, q: &str, dt: &str) -> Vec<String> 
             let folder = t
                 .parent()
                 .and_then(|d| d.strip_prefix(root).ok())
-                .map(|d| d.to_string_lossy().into_owned())
+                // forward slashes on Windows too, as the index writes court paths
+                .map(|d| d.to_string_lossy().replace('\\', "/"))
                 .unwrap_or_default();
             let rel = rel_doctype(&c.path, &folder);
             if !wanted(&rel, dt) {
