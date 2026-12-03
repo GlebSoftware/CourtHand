@@ -1,0 +1,73 @@
+# Word on Windows (docs/WORD.md): builds fb natively on Windows and renders a docx sample end to end.
+# GitHub's Windows machines have no Microsoft Word, so LibreOffice makes the PDF here (FB_PDF=soffice); on a
+# computer with Word, Word makes it (the default on Windows). The Word check itself (tools/check-word.sh) needs Word
+# and runs on a person's own computer.
+name: word-windows
+on:
+  pull_request:
+    paths:
+      - "tools/fb/**"
+      - "lib/docx/**"
+      - "tools/word/**"
+      - "tools/check-word*.sh"
+      - ".github/workflows/word-windows.yml"
+  push:
+    branches: ["word-harness*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: word-windows-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      FB_PDF: soffice
+      SOFFICE: C:\Program Files\LibreOffice\program\soffice.exe
+    steps:
+      - uses: actions/checkout@v4
+      - name: PowerShell scripts parse
+        shell: pwsh
+        run: |
+          $bad = 0
+          Get-ChildItem -Recurse -Include *.ps1 -Path tools, windows | ForEach-Object {
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$errors)
+            foreach ($e in $errors) { Write-Host "$($_.Name):$($e.Extent.StartLineNumber): $($e.Message)"; $bad++ }
+          }
+          if ($bad) { exit 1 }
+      - name: Tools (pandoc, poppler, zip, LibreOffice)
+        shell: pwsh
+        run: |
+          choco install -y --no-progress pandoc --version 3.8.3
+          choco install -y --no-progress zip unzip poppler jq
+          choco install -y --no-progress libreoffice-fresh
+          "C:\Program Files\Pandoc" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+          "C:\ProgramData\chocolatey\bin" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+      - name: Versions
+        run: |
+          pandoc --version | head -1
+          pdfinfo -v 2>&1 | head -1
+          zip -v | head -2
+          test -f "$SOFFICE" && echo "LibreOffice: $SOFFICE"
+      - name: Build fb
+        run: cargo build --release --manifest-path tools/fb/Cargo.toml
+      - name: Unit tests (engines, proc)
+        run: "cargo test --release --manifest-path tools/fb/Cargo.toml -- engines::tests proc::"
+      - name: Docx render, end to end
+        run: |
+          export FB_ROOT="$PWD"
+          fb=tools/fb/target/release/fb.exe
+          mkdir -p out
+          "$fb" render --engine docx courts/ninth-circuit/california/federal/northern-district/motion-brief usage/INPUT-motion-brief.md out/motion-brief.docx.pdf
+          pdfinfo out/motion-brief.docx.pdf | grep Pages
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: word-windows-out
+          path: out/
