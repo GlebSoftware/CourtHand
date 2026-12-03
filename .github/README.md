@@ -1,16 +1,18 @@
-# Judge-aware court filing templates
+<p align="center"><img src="brand/courthand-readme.svg" alt="CourtHand. Filings formatted to the court's rules and the judge's own." width="720"></p>
 
-Write your brief in plain text. This repository turns it into a filing that follows the court's rules **and** the
-assigned judge's own standing order, as a PDF or a Word file.
+# CourtHand
+
+**Judge-aware court filing templates.** Write your brief in plain text. CourtHand turns it into a filing that follows
+the court's rules **and** the assigned judge's own standing order, as a PDF or a Word file.
 
 You do not need to know how to code. You use it by asking an AI assistant in plain English (see
 [How to use it](#how-to-use-it)).
 
 ## What it does
 
-It does two jobs.
+CourtHand does two jobs.
 
-**1. It formats your filing to the court's rules.** This repository has ready-made templates for about 1,200
+**1. It formats your filing to the court's rules.** CourtHand has ready-made templates for about 1,200
 kinds of filings across 376 courts. That covers every federal court (district, bankruptcy, appeals and the U.S.
 Supreme Court) and most state courts. Each template was written from the court's own published rules. It was then
 checked against a real brief that someone actually filed in that court.
@@ -29,7 +31,7 @@ real examples, both from the Central District of California:
 - Judge Fernando L. Aenlle-Rocha limits replies to 4,200 words. The court's own rule allows 7,000.
 - Judge Otis D. Wright II requires 12-point footnotes. The court's standard format uses 14 point.
 
-When you name the judge, this repository looks up that judge's requirements and applies them. It also prints each
+When you name the judge, CourtHand looks up that judge's requirements and applies them. It also prints each
 requirement next to the exact sentence of the order it comes from, with a link, so you can check it yourself.
 
 ## How to use it
@@ -45,9 +47,9 @@ what it did. It asks before it installs anything.
 <summary>Setup text to paste to your assistant</summary>
 
 ```text
-Set up the judge-aware court filing templates from https://github.com/GlebSoftware/formbook for me.
+Set up CourtHand, the judge-aware court filing templates, from https://github.com/GlebSoftware/formbook for me.
 
-1. Clone https://github.com/GlebSoftware/formbook into ~/formbook and work in that folder.
+1. Clone https://github.com/GlebSoftware/formbook into ~/courthand and work in that folder.
 2. Read skills/formbook/SKILL.md and docs/JUDGES.md before you do anything else.
 3. Check that git, curl, perl, a C compiler (Ubuntu or WSL: the build-essential package; macOS: the
    Xcode Command Line Tools) and Rust's cargo are installed. Ask me before you install anything that is
@@ -125,11 +127,14 @@ Telling me which court and judge it is helps too.
 
 ## Credits and license
 
-Free and open source under the GNU General Public License v3
+CourtHand is free and open source under the GNU General Public License v3
 ([LICENSE](https://github.com/GlebSoftware/formbook/blob/master/LICENSE)). The court templates and tools come from
 [formbook](https://github.com/davidawad/formbook) by David Awad and its contributors, and they stay up to date with it
-automatically. The judge layer is © 2026 Gleb Alikhver | Alikhver.com
+automatically. CourtHand's judge layer is © 2026 Gleb Alikhver | Alikhver.com
 ([NOTICE](https://github.com/GlebSoftware/formbook/blob/master/NOTICE.md)).
+
+The name comes from court hand, the formal script that English courts kept their records in until the 1730s.
+The logo files are in [brand/](brand/).
 
 For developers: the technical documentation, the full court index and contributor instructions are in the
 [repository's main README](https://github.com/GlebSoftware/formbook/blob/master/README.md#formbook).

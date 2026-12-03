@@ -1,11 +1,11 @@
 # Notice
 
-This repository is a fork of [davidawad/formbook](https://github.com/davidawad/formbook), distributed under the GNU
+This repository is CourtHand, a fork of [davidawad/formbook](https://github.com/davidawad/formbook), distributed under the GNU
 General Public License, version 3 ([LICENSE](LICENSE)), the same license as formbook. The court templates, the shared
 layouts and the `fb` tooling are formbook's, by David Awad and formbook's contributors; they arrive here unchanged
 through the upstream sync.
 
-## What this fork adds
+## What CourtHand adds
 
 The judge layer: a judge's standing-order requirements applied on top of the court's layout.
 
@@ -18,6 +18,7 @@ The judge layer: a judge's standing-order requirements applied on top of the cou
 - Small insertions in files formbook owns: `tools/fb/src/main.rs`, `tools/fb/src/filing.rs` (one line), `justfile`,
   `skills/formbook/SKILL.md`, and the short block at the top of `README.md`.
 - `.github/README.md`: the front page GitHub shows for this repository.
+- `.github/brand/`: the CourtHand logo files and the script that draws them.
 
 Judge layer © 2026 Gleb Alikhver | Alikhver.com
 

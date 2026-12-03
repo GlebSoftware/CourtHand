@@ -1,5 +1,5 @@
 <!-- judges-fork:start -->
-*This fork adds a judge layer on top of formbook: a judge's standing-order requirements applied over the court's layout. The page for lawyers is [.github/README.md](.github/README.md), which GitHub shows on the repository's front page; how the judge layer works is in [docs/JUDGES.md](docs/JUDGES.md), and the fork's additions are listed in [NOTICE.md](NOTICE.md). Everything below this line is the upstream formbook README, kept in sync with formbook.*
+*This fork, CourtHand, adds a judge layer on top of formbook: a judge's standing-order requirements applied over the court's layout. The page for lawyers is [.github/README.md](.github/README.md), which GitHub shows on the repository's front page; how the judge layer works is in [docs/JUDGES.md](docs/JUDGES.md), and the fork's additions are listed in [NOTICE.md](NOTICE.md). Everything below this line is the upstream formbook README, kept in sync with formbook.*
 
 ---
 <!-- judges-fork:end -->

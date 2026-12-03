@@ -1,6 +1,6 @@
 # Upstream sync (fork-only)
 
-This repository is a fork of [davidawad/formbook](https://github.com/davidawad/formbook). Formbook supplies the court
+This repository, CourtHand, is a fork of [davidawad/formbook](https://github.com/davidawad/formbook). Formbook supplies the court
 templates, document types, rules and tooling; this fork adds the judge layer ([JUDGES.md](JUDGES.md)). The upstream
 sync keeps pulling formbook's new courts, document types and rule updates into this fork's `master` without anyone
 having to remember to.
