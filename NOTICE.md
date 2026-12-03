@@ -18,8 +18,7 @@ The judge layer: a judge's standing-order requirements applied on top of the cou
 - Small insertions in files formbook owns: `tools/fb/src/main.rs`, `tools/fb/src/filing.rs` (one line), `justfile`,
   `skills/formbook/SKILL.md`, and the block at the top of `README.md`.
 
-Judge layer © 2026 GlebSoftware
-<!-- The owner may replace "GlebSoftware" above with their own name. -->
+Judge layer © 2026 Gleb Alikhver | Alikhver.com
 
 ## Data sources
 
