@@ -199,7 +199,8 @@ fn typst(root: &Path, court: &Path, sample_rel: &Path, out: &Path, warnings: War
                 .join(sample_rel)
                 .strip_prefix(root)
                 .unwrap_or(sample_rel)
-                .display()
+                .to_string_lossy()
+                .replace('\\', "/")
         ))
         .arg(court.join("typst/main.typ"))
         .arg(out);
