@@ -120,6 +120,11 @@ build ALIAS DOCTYPE MD *OUT:
 judges *ARGS:
     {{fb}} judges {{ARGS}}
 
+# fork-only: merge upstream formbook's master and run the judge-layer gates (docs/UPSTREAM-SYNC.md):
+# ARGS = [--check | --gates]; exit 0 merged or up to date, 10 behind (--check), 2 conflict, 3 a gate failed
+upstream-sync *ARGS:
+    bash .github/scripts/upstream-sync.sh {{ARGS}}
+
 # start a filing from a doc type's sample input
 new-filing ALIAS DOCTYPE OUT:
     {{fb}} new-filing {{ALIAS}} {{DOCTYPE}} {{OUT}}

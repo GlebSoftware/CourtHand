@@ -1,0 +1,59 @@
+# Fork-only (docs/UPSTREAM-SYNC.md): once a day, merge upstream formbook's master into this fork's master, check that
+# the judge layer still builds and runs on it (.github/scripts/upstream-sync.sh), and push the merge. A conflict, a
+# failed gate or a refused push fails the run; the run's summary says what happened and what to run locally.
+name: upstream-sync
+on:
+  schedule:
+    - cron: "37 7 * * *" # 07:37 UTC daily, off the top of the hour
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+          # The default token cannot push a commit that changes .github/workflows/*; a personal access token with the
+          # `workflow` scope stored as UPSTREAM_SYNC_TOKEN can (docs/UPSTREAM-SYNC.md).
+          token: ${{ secrets.UPSTREAM_SYNC_TOKEN || github.token }}
+      - name: Bot identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Merge upstream and run the judge-layer gates
+        id: sync
+        run: bash .github/scripts/upstream-sync.sh
+      - name: Push the merge
+        if: steps.sync.outputs.merged == 'true'
+        env:
+          WORKFLOWS_CHANGED: ${{ steps.sync.outputs.workflows_changed }}
+          HAS_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN != '' }}
+        run: |
+          if git push origin HEAD:master; then
+            echo "Pushed the merge to master as $(git rev-parse --short HEAD)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          {
+            echo "### Push REFUSED: the merge was made and passed the gates but is not on master."
+            if [ "$WORKFLOWS_CHANGED" = true ] && [ "$HAS_TOKEN" != true ]; then
+              echo "Upstream changed a file under .github/workflows/, and GitHub does not let the default Actions token"
+              echo "push such a commit. Store a personal access token with the \`workflow\` scope as the repository secret"
+              echo "UPSTREAM_SYNC_TOKEN (docs/UPSTREAM-SYNC.md) and run this workflow again, or merge locally:"
+            else
+              echo "Merge locally:"
+            fi
+            echo ""
+            echo '```sh'
+            echo "git fetch https://github.com/davidawad/formbook.git master:refs/remotes/upstream/master"
+            echo "git merge refs/remotes/upstream/master"
+            echo "bash .github/scripts/upstream-sync.sh --gates"
+            echo "git push origin HEAD:master"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 1
