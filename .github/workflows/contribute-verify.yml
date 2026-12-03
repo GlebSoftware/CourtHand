@@ -38,7 +38,10 @@ jobs:
           echo "$tex" >> "$GITHUB_PATH"
       - name: Check committed tracker
         run: cargo run -q --release --manifest-path tools/fb/Cargo.toml -- tracker --check
+      # one unit per PR: only contributor branches (contrib/<id>, court/<alias>) are held to it; tool and
+      # infrastructure PRs change shared files and several courts at once, and get the tracker check above
       - name: Verify each touched unit
+        if: startsWith(github.head_ref, 'contrib/') || startsWith(github.head_ref, 'court/')
         run: |
           git fetch -q origin "${{ github.base_ref }}"
           # scratch files live outside the checkout: verify's scope check counts untracked files
