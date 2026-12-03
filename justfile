@@ -114,6 +114,12 @@ new ALIAS DOCTYPE MD:
 build ALIAS DOCTYPE MD *OUT:
     {{fb}} build {{ALIAS}} {{DOCTYPE}} {{MD}} {{OUT}}
 
+# fork-only (judge layer, docs/JUDGES.md): `just build` above also takes, after [out.pdf], --judge <slug>
+# [--paper memorandum|opposition|reply] [--engine typst|latex|docx] [--allow-unverified] for a judge's standing order;
+# ARGS = sources | sync <alias> [--judge <slug>] [--cached] | list <alias> | show <alias> <slug> [doctype] | check <alias> [doctype]
+judges *ARGS:
+    {{fb}} judges {{ARGS}}
+
 # start a filing from a doc type's sample input
 new-filing ALIAS DOCTYPE OUT:
     {{fb}} new-filing {{ALIAS}} {{DOCTYPE}} {{OUT}}

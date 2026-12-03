@@ -181,7 +181,7 @@ pub fn find(args: &[String]) -> Res<ExitCode> {
 }
 
 /// Resolve an exact alias and doc type to its template folder.
-fn template_dir(root: &Path, alias: &str, dt: &str) -> Res<String> {
+pub(crate) fn template_dir(root: &Path, alias: &str, dt: &str) -> Res<String> {
     let index = load_index(root)?;
     let lines = find_lines(root, &index, alias, "");
     let canonical_alias = index["legacy_aliases"][alias].as_str().unwrap_or(alias);

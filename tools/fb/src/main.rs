@@ -52,6 +52,9 @@ mod unicode;
 mod worklist;
 mod xmlfmt;
 
+// fork-only (judge layer, docs/JUDGES.md): kept out of the list above so upstream merges do not touch it
+mod judges;
+
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
@@ -60,6 +63,10 @@ fn main() -> ExitCode {
         .split_first()
         .map_or(("", &[][..]), |(c, r)| (c.as_str(), r));
     let result = match cmd {
+        // fork-only first arms (judge layer, docs/JUDGES.md): upstream appends its new arms elsewhere; `fb build`
+        // with --judge (or a filing naming a judge_profile) goes to the judge layer, every other build to upstream
+        "judges" => judges::main(rest),
+        "build" if judges::build::wants(rest) => judges::build::main(rest),
         "check" => check::main(rest),
         "check-changed" => checkchanged::main(rest),
         "toc-layout" => check::toclayout::main(rest),
