@@ -1,2 +1,5 @@
 # Filed exemplars are small public court records; PDFs are committed as binary.
 *.pdf binary
+# Windows launchers and scripts keep Windows line endings
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
