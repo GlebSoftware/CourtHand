@@ -57,7 +57,7 @@ jobs:
           pandoc --version | head -1
           pdfinfo -v 2>&1 | head -1
           zip -v | head -2
-          "$SOFFICE" --version || true
+          test -f "$SOFFICE" && echo "LibreOffice: $SOFFICE"
       - name: Build fb
         run: cargo build --release --manifest-path tools/fb/Cargo.toml
       - name: Unit tests (word, engines, proc)
