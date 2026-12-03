@@ -58,7 +58,7 @@ pub fn normalize(path: &str) -> String {
 fn logical_cwd() -> Res<String> {
     let real = std::env::current_dir().map_err(|e| fail(2, format!("fb check: {e}")))?;
     let pwd = std::env::var("PWD").ok().filter(|p| {
-        p.starts_with('/') && std::fs::canonicalize(p).ok() == std::fs::canonicalize(&real).ok()
+        p.starts_with('/') && crate::proc::canonical(p).ok() == crate::proc::canonical(&real).ok()
     });
     Ok(pwd.unwrap_or_else(|| real.to_string_lossy().into_owned()))
 }

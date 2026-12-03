@@ -54,7 +54,7 @@ fn opts(args: &[String]) -> Res<Opts> {
     if o.doc.as_os_str().is_empty() || !["typst", "latex"].contains(&o.engine.as_str()) {
         return Err(fail(2, usage));
     }
-    o.doc = std::fs::canonicalize(&o.doc)
+    o.doc = crate::proc::canonical(&o.doc)
         .map_err(|e| fail(2, format!("fb: {}: {e}", o.doc.display())))?;
     Ok(o)
 }

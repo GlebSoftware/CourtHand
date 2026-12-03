@@ -56,7 +56,7 @@ fn verdict(m: &Mutant, out: &str) -> (String, bool) {
 /// court itself, so a template's relative imports of shared files (`../../../../lib/typst/...`) resolve the same
 /// way: out/selftest-<alias>/<mutant> for a court three levels down, padded for a deeper one.
 fn scratch_dir(root: &Path, court: &Path, alias: &str) -> PathBuf {
-    let canon = std::fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
+    let canon = crate::proc::canonical(root).unwrap_or_else(|_| root.to_path_buf());
     let depth = court
         .strip_prefix(&canon)
         .or_else(|_| court.strip_prefix(root))
@@ -284,7 +284,7 @@ pub fn main(args: &[String]) -> Res<ExitCode> {
     };
     let root = repo_root()?;
     let court =
-        std::fs::canonicalize(dir).map_err(|e| fail(2, format!("fb selftest: {dir}: {e}")))?;
+        crate::proc::canonical(dir).map_err(|e| fail(2, format!("fb selftest: {dir}: {e}")))?;
     let cj: Value = std::fs::read(court.join("court.json"))
         .ok()
         .and_then(|b| serde_json::from_slice(&b).ok())

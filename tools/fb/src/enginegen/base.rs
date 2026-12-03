@@ -76,7 +76,7 @@ pub fn reader(root: &Path) -> impl Fn(&str) -> Result<String, String> + '_ {
 
 /// The repo root of a doc folder: its nearest ancestor holding data/index.json, else fb's.
 pub fn root_of(dir: &Path) -> Option<std::path::PathBuf> {
-    let abs = std::fs::canonicalize(dir).ok()?;
+    let abs = crate::proc::canonical(dir).ok()?;
     abs.ancestors()
         .find(|d| d.join("data/index.json").is_file())
         .map(Path::to_path_buf)

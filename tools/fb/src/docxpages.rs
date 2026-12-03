@@ -269,6 +269,20 @@ pub fn wants_dests(needles: &str) -> bool {
 /// they stand in, in points from the page top). `listing` is `pdfinfo -dests` (the page of each name; its places are
 /// rounded), `raw` the PDF itself, whose entries `/name[<page> 0 R/XYZ x y z]` (or `(name)[..]`) give the place exactly, `height` the
 /// page height.
+/// The bookmarks' places as Microsoft Word lays them out (tools/word/word-pdf.ps1 -Dests: `name <TAB> page <TAB>
+/// top of its line in points from the page top`), the same map `dests` reads off LibreOffice's PDF.
+pub fn word_dests(tsv: &str) -> std::collections::HashMap<String, (usize, f64)> {
+    tsv.lines()
+        .filter_map(|l| {
+            let mut f = l.trim_end_matches('\r').split('\t');
+            let name = f.next()?.to_string();
+            let page = f.next()?.trim().parse::<usize>().ok()?;
+            let top = f.next()?.trim().parse::<f64>().ok()?;
+            Some((name, (page, top)))
+        })
+        .collect()
+}
+
 pub fn dests(
     listing: &str,
     raw: &[u8],

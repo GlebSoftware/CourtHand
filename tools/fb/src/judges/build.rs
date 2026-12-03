@@ -297,7 +297,7 @@ pub fn build(
     let profile = read_profile(&profile_path(&court, slug)).map_err(|e| {
         fail(1, format!("{}\nfb build: no profile for judge '{slug}' of {alias} (fb judges list {alias}; fb judges sync {alias})", e.msg))
     })?;
-    let src = std::fs::canonicalize(md).map_err(|e| fail(2, format!("fb build: {md}: {e}")))?;
+    let src = crate::proc::canonical(md).map_err(|e| fail(2, format!("fb build: {md}: {e}")))?;
     let text =
         std::fs::read_to_string(&src).map_err(|e| fail(2, format!("fb build: {md}: {e}")))?;
     let meta = frontmatter(&text);

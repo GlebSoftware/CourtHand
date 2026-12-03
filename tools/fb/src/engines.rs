@@ -463,8 +463,98 @@ pub(crate) fn convert(docx: &Path, out_pdf: &Path, work: &Path) -> Res<()> {
     convert_with(docx, out_pdf, work, "pdf")
 }
 
-/// `convert` with LibreOffice's `--convert-to` argument `filter` (the PDF export and its options).
+/// Which program turns a .docx into its PDF: `FB_PDF=word` (Microsoft Word, Windows: tools/word/word-pdf.ps1) or
+/// `FB_PDF=soffice` (LibreOffice); unset, Word on Windows and LibreOffice elsewhere. Word's PDF is Word's own page
+/// layout, so on Windows the page numbers of the multi-pass builds (docxpass.rs) are Word's too.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(crate) enum PdfBackend {
+    Word,
+    Soffice,
+}
+
+pub(crate) fn pdf_backend() -> PdfBackend {
+    backend_for(std::env::var("FB_PDF").ok().as_deref(), cfg!(windows))
+}
+
+fn backend_for(env: Option<&str>, windows: bool) -> PdfBackend {
+    match env.map(|s| s.trim().to_ascii_lowercase()).as_deref() {
+        Some("word") => PdfBackend::Word,
+        Some("soffice" | "libreoffice") => PdfBackend::Soffice,
+        _ if windows => PdfBackend::Word,
+        _ => PdfBackend::Soffice,
+    }
+}
+
+pub(crate) fn pdf_backend_name() -> &'static str {
+    match pdf_backend() {
+        PdfBackend::Word => "Microsoft Word",
+        PdfBackend::Soffice => "LibreOffice",
+    }
+}
+
+/// The PDF of `docx` by Microsoft Word, through tools/word/word-pdf.ps1 (Word's COM interface; Windows only).
+fn word_pdf(docx: &Path, out_pdf: &Path) -> Res<()> {
+    let root = crate::repo_root()?;
+    let script = root.join("tools/word/word-pdf.ps1");
+    let shell = ["pwsh", "powershell"]
+        .into_iter()
+        .find(|s| crate::proc::have(s))
+        .ok_or_else(|| {
+            fail(
+                2,
+                "fb render: FB_PDF=word needs Windows PowerShell and Microsoft Word",
+            )
+        })?;
+    let o = capture(
+        Command::new(shell)
+            .args([
+                "-NoProfile",
+                "-NonInteractive",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+            ])
+            .arg(&script)
+            .arg("-Docx")
+            .arg(docx)
+            .arg("-Pdf")
+            .arg(out_pdf)
+            .arg("-Dests")
+            .arg(word_dests_path(out_pdf)),
+    )?;
+    if !o.status.success() || !out_pdf.is_file() {
+        eprint!("{}", String::from_utf8_lossy(&o.stdout));
+        eprint!("{}", String::from_utf8_lossy(&o.stderr));
+        return Err(fail(
+            1,
+            "fb render: Microsoft Word could not make the PDF (tools/word/word-pdf.ps1)",
+        ));
+    }
+    crate::pdfrepro::normalize_file(out_pdf)
+        .map_err(|e| fail(2, format!("fb render: {}: {e}", out_pdf.display())))
+}
+
+/// Where word_pdf writes the bookmarks' places in Word's layout: `<out>.pdf.dests.tsv`.
+pub(crate) fn word_dests_path(pdf: &Path) -> PathBuf {
+    PathBuf::from(format!("{}.dests.tsv", pdf.display()))
+}
+
+/// LibreOffice's `-env:UserInstallation` URL of a profile folder under `work` (file:///C:/... on Windows).
+fn profile_url(work: &Path) -> String {
+    let p = work.display().to_string().replace('\\', "/");
+    if p.starts_with('/') {
+        format!("file://{p}/profile")
+    } else {
+        format!("file:///{p}/profile")
+    }
+}
+
+/// `convert` with LibreOffice's `--convert-to` argument `filter` (the PDF export and its options); with Word as
+/// the converter the filter's options do not apply.
 pub(crate) fn convert_with(docx: &Path, out_pdf: &Path, work: &Path, filter: &str) -> Res<()> {
+    if pdf_backend() == PdfBackend::Word {
+        return word_pdf(docx, out_pdf);
+    }
     // a document that turns ligatures off (Word's w14:ligatures) is converted from a copy that says so to LibreOffice
     let docx = &crate::doclig::for_libreoffice(docx, work)?;
     let soffice = std::env::var_os("SOFFICE")
@@ -478,13 +568,10 @@ pub(crate) fn convert_with(docx: &Path, out_pdf: &Path, work: &Path, filter: &st
         cmd.env("FONTCONFIG_FILE", conf);
     }
     let o = capture(
-        cmd.arg(format!(
-            "-env:UserInstallation=file://{}/profile",
-            work.display()
-        ))
-        .args(["--headless", "--convert-to", filter, "--outdir"])
-        .arg(work)
-        .arg(docx),
+        cmd.arg(format!("-env:UserInstallation={}", profile_url(work)))
+            .args(["--headless", "--convert-to", filter, "--outdir"])
+            .arg(work)
+            .arg(docx),
     )?;
     if !o.status.success() {
         eprint!("{}", String::from_utf8_lossy(&o.stdout));
@@ -507,6 +594,23 @@ pub(crate) fn convert_with(docx: &Path, out_pdf: &Path, work: &Path, filter: &st
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn pdf_backend_defaults_to_word_on_windows_only() {
+        assert_eq!(backend_for(None, true), PdfBackend::Word);
+        assert_eq!(backend_for(None, false), PdfBackend::Soffice);
+        assert_eq!(backend_for(Some("soffice"), true), PdfBackend::Soffice);
+        assert_eq!(backend_for(Some(" Word "), false), PdfBackend::Word);
+    }
+
+    #[test]
+    fn profile_url_has_three_slashes_on_windows() {
+        assert_eq!(profile_url(Path::new("/tmp/x")), "file:///tmp/x/profile");
+        assert_eq!(
+            profile_url(Path::new(r"C:\Users\a\x")),
+            "file:///C:/Users/a/x/profile"
+        );
+    }
 
     #[test]
     fn lua_filters_are_sorted_and_only_lua() {

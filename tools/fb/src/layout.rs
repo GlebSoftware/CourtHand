@@ -111,7 +111,7 @@ pub fn fixed_name(file: &str) -> bool {
 
 /// The nearest folder at or above `dir` that holds a court.json.
 pub fn court_dir(dir: &Path) -> Option<PathBuf> {
-    let abs = std::fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf());
+    let abs = crate::proc::canonical(dir).unwrap_or_else(|_| dir.to_path_buf());
     abs.ancestors()
         .find(|d| d.join("court.json").is_file())
         .map(Path::to_path_buf)
@@ -133,7 +133,7 @@ impl Doc {
                 format!("fb: no court.json at or above {}", dir.display()),
             )
         })?;
-        let abs = std::fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf());
+        let abs = crate::proc::canonical(dir).unwrap_or_else(|_| dir.to_path_buf());
         let doctype = abs
             .file_name()
             .filter(|_| abs != court)
@@ -197,8 +197,8 @@ impl Doc {
 
     /// `<root>/.overlay/<doc path relative to root>`.
     pub fn overlay_dir(&self, root: &Path) -> PathBuf {
-        let abs = std::fs::canonicalize(&self.dir).unwrap_or_else(|_| self.dir.clone());
-        let root = std::fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
+        let abs = crate::proc::canonical(&self.dir).unwrap_or_else(|_| self.dir.clone());
+        let root = crate::proc::canonical(root).unwrap_or_else(|_| root.to_path_buf());
         root.join(".overlay")
             .join(abs.strip_prefix(&root).unwrap_or(&abs))
     }
