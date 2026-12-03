@@ -16,7 +16,8 @@ The judge layer: a judge's standing-order requirements applied on top of the cou
 - The upstream sync: `.github/scripts/upstream-sync.sh`, `.github/workflows/upstream-sync.yml`,
   `docs/UPSTREAM-SYNC.md`.
 - Small insertions in files formbook owns: `tools/fb/src/main.rs`, `tools/fb/src/filing.rs` (one line), `justfile`,
-  `skills/formbook/SKILL.md`, and the block at the top of `README.md`.
+  `skills/formbook/SKILL.md`, and the short block at the top of `README.md`.
+- `.github/README.md`: the front page GitHub shows for this repository.
 
 Judge layer © 2026 Gleb Alikhver | Alikhver.com
 

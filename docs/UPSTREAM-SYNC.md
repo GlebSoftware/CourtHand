@@ -93,6 +93,8 @@ Upstream merges conflict only where this fork and upstream change the same lines
     signature, the merge will conflict there and the resolution is to keep upstream's line with `pub(crate)` added.
   - `justfile`: the `judges` and `upstream-sync` recipes, inserted after `build`.
   - `skills/formbook/SKILL.md`: inserted paragraphs about the judge step.
-  - `README.md`: one block at the very top, between `<!-- judges-fork:start -->` and `<!-- judges-fork:end -->`.
+  - `README.md`: one short block at the very top, between `<!-- judges-fork:start -->` and `<!-- judges-fork:end -->`,
+    pointing to `.github/README.md`. The fork's front page is `.github/README.md`, which GitHub shows instead of the root
+    README and which upstream does not have, so it never conflicts.
 - Check the footprint with `git diff upstream/master --stat` and per-file diffs before committing.
 - Fix or add court templates upstream, in formbook; they arrive here through this sync.
