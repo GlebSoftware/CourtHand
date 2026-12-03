@@ -52,7 +52,7 @@ $outDir = Split-Path -Parent $out
 if (-not (Test-Path -LiteralPath $outDir)) { New-Item -ItemType Directory -Force -Path $outDir | Out-Null }
 
 # a private copy: Word never locks or rewrites the caller's file, and a name with odd characters cannot trip it
-$work = Join-Path ([System.IO.Path]::GetTempPath()) ("courthand-word-" + [guid]::NewGuid().ToString("N"))
+$work = Join-Path ([System.IO.Path]::GetTempPath()) ("formbook-word-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $work | Out-Null
 $copy = Join-Path $work "in.docx"
 $tmpPdf = Join-Path $work "out.pdf"
