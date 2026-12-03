@@ -261,7 +261,11 @@ fn pages_of(docx: &Path, n: usize, work: &Path) -> Res<String> {
     } else {
         vec![]
     };
-    let dests = if crate::docxpages::wants_dests(&needles) {
+    let word = crate::engines::pdf_backend() == crate::engines::PdfBackend::Word;
+    let dests = if crate::docxpages::wants_dests(&needles) && word {
+        // Word's own layout of the bookmarks, written beside the PDF by tools/word/word-pdf.ps1
+        crate::docxpages::word_dests(&read(&crate::engines::word_dests_path(&pdf))?)
+    } else if crate::docxpages::wants_dests(&needles) {
         let o = capture(Command::new("pdfinfo").arg("-dests").arg(&pdf))?;
         let info = capture(Command::new("pdfinfo").arg(&pdf))?;
         let height = String::from_utf8_lossy(&info.stdout)

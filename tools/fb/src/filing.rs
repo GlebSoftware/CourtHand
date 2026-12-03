@@ -84,7 +84,7 @@ pub fn matches(root: &Path, index: &Value, q: &str) -> Vec<Court> {
                 .strip_prefix(root)
                 .ok()?
                 .to_string_lossy()
-                .into_owned();
+                .replace('\\', "/");
             (alias.to_lowercase() == q).then(|| Court {
                 alias,
                 path,
@@ -136,7 +136,8 @@ pub fn find_lines(root: &Path, index: &Value, q: &str, dt: &str) -> Vec<String> 
             let folder = t
                 .parent()
                 .and_then(|d| d.strip_prefix(root).ok())
-                .map(|d| d.to_string_lossy().into_owned())
+                // forward slashes on Windows too, as the index writes court paths
+                .map(|d| d.to_string_lossy().replace('\\', "/"))
                 .unwrap_or_default();
             let rel = rel_doctype(&c.path, &folder);
             if !wanted(&rel, dt) {
@@ -150,7 +151,7 @@ pub fn find_lines(root: &Path, index: &Value, q: &str, dt: &str) -> Vec<String> 
 }
 
 /// usage/INPUT-*.md of a doc folder, sorted.
-fn inputs(folder: &Path) -> Vec<PathBuf> {
+pub(crate) fn inputs(folder: &Path) -> Vec<PathBuf> {
     crate::worklist::files(folder.join("usage"), |n| {
         n.starts_with("INPUT-") && n.ends_with(".md")
     })
@@ -195,7 +196,7 @@ pub(crate) fn template_dir(root: &Path, alias: &str, dt: &str) -> Res<String> {
             format!("fb: no exact court alias '{alias}' (run: just find {alias})"),
         ));
     }
-    let sel: Vec<String> = lines
+    let sel: Vec<(bool, String)> = lines
         .iter()
         .filter(|line| line.starts_with("  doctype:"))
         .filter_map(|line| {
@@ -214,9 +215,21 @@ pub(crate) fn template_dir(root: &Path, alias: &str, dt: &str) -> Res<String> {
                         .and_then(crate::layout::split_id)
                         .is_some_and(|(doctype, _)| doctype == dt)
                 });
-            (is_named_folder || is_root_sample).then(|| folder.to_string())
+            (is_named_folder || is_root_sample).then(|| (rel == dt, folder.to_string()))
         })
         .collect();
+    // An exact doc-type name ("complaint") wins over a nested one that only ends with it
+    // ("san-diego-county/complaint").
+    let exact: Vec<String> = sel
+        .iter()
+        .filter(|(e, _)| *e)
+        .map(|(_, f)| f.clone())
+        .collect();
+    let sel: Vec<String> = if exact.len() == 1 {
+        exact
+    } else {
+        sel.into_iter().map(|(_, f)| f).collect()
+    };
     match sel.as_slice() {
         [one] => Ok(one.clone()),
         [] => Err(fail(
@@ -323,7 +336,7 @@ pub fn new_filing(args: &[String]) -> Res<ExitCode> {
             std::fs::create_dir_all(out).map_err(|e| fail(2, format!("fb new-filing: {out}: {e}")))?;
             std::fs::copy(&src, Path::new(out).join("filing.md"))
                 .map_err(|e| fail(2, format!("fb new-filing: {e}")))?;
-            let abs = std::fs::canonicalize(out)
+            let abs = crate::proc::canonical(out)
                 .map_err(|e| fail(2, format!("fb new-filing: {out}: {e}")))?;
             println!("template : {one}");
             println!("starting : {src_rel} -> {out}/filing.md");
@@ -369,9 +382,9 @@ pub fn render_filing(args: &[String]) -> Res<ExitCode> {
         ));
     }
     let root = repo_root()?;
-    let dir = std::fs::canonicalize(&args[0])
+    let dir = crate::proc::canonical(&args[0])
         .map_err(|e| fail(2, format!("fb render-filing: {}: {e}", args[0])))?;
-    let src = std::fs::canonicalize(&args[1])
+    let src = crate::proc::canonical(&args[1])
         .map_err(|e| fail(2, format!("fb render-filing: {}: {e}", args[1])))?;
     let out = args.get(2).map_or_else(|| default_pdf(&src), PathBuf::from);
     let out = if out.is_absolute() {

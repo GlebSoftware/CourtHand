@@ -179,11 +179,35 @@ end
 -- the pleading rules: a double rule left of the text, a single rule right of it).
 -- ---------------------------------------------------------------------------
 
+-- The pleading line numbers 1..LINES in a DrawingML text box anchored to the page, in the header (as
+-- lib/docx/xdoc.lua and proposed-order/docx/calsuperct.lua draw them): Microsoft Word places a legacy
+-- w:framePr w:x="0" frame over the double rule and the text, LibreOffice does not.
+local function pleading_header()
+  local emu = function(twips) return math.floor(twips * 635 + 0.5) end
+  local A = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"'
+  local WPS = 'xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"'
+  local w_emu = emu(LEFT - INDENT)
+  local h_emu = emu(LINES * BODY)
+  local nums = {}
+  for i = 1, LINES do nums[i] = p(xe.runs(tostring(i)), { line = BODY, jc = "right" }) end
+  local shape = '<w:r><w:drawing xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">'
+    .. '<wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="1" '
+    .. 'behindDoc="1" locked="1" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/>'
+    .. '<wp:positionH relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionH>'
+    .. '<wp:positionV relativeFrom="page"><wp:posOffset>' .. emu(TOP) .. '</wp:posOffset></wp:positionV>'
+    .. '<wp:extent cx="' .. w_emu .. '" cy="' .. h_emu .. '"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/>'
+    .. '<wp:docPr id="9911" name="Pleading line numbers"/><wp:cNvGraphicFramePr/><a:graphic ' .. A .. '>'
+    .. '<a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:wsp ' .. WPS .. '>'
+    .. '<wps:cNvSpPr txBox="1"/><wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' .. w_emu .. '" cy="' .. h_emu
+    .. '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></wps:spPr>'
+    .. '<wps:txbx><w:txbxContent>' .. table.concat(nums) .. '</w:txbxContent></wps:txbx>'
+    .. '<wps:bodyPr rot="0" vert="horz" wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="t" anchorCtr="0">'
+    .. '<a:noAutofit/></wps:bodyPr></wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>'
+  return p(shape, { line = 20 })
+end
+
 local function footer()
   local out = {}
-  local frame = '<w:framePr w:w="' .. (LEFT - INDENT) .. '" w:h="' .. (LINES * BODY) .. '" w:hRule="exact" ' ..
-    'w:wrap="notBeside" w:vAnchor="page" w:hAnchor="page" w:x="0" w:y="' .. TOP .. '"/>'
-  for i = 1, LINES do out[#out + 1] = p(xe.runs(tostring(i)), { line = BODY, jc = "right", frame = frame }) end
   local fld = function(x) return '<w:r>' .. x .. '</w:r>' end
   out[#out + 1] = p(fld('<w:fldChar w:fldCharType="begin"/>') .. fld('<w:instrText xml:space="preserve"> PAGE </w:instrText>') ..
     fld('<w:fldChar w:fldCharType="separate"/>') .. xe.runs("1") .. fld('<w:fldChar w:fldCharType="end"/>'),
@@ -193,7 +217,8 @@ local function footer()
 end
 
 local function sect_pr(fmt)
-  return '<w:sectPr><w:footerReference w:type="default" r:id="rIdSdPage"/>' ..
+  return '<w:sectPr><w:headerReference w:type="default" r:id="rIdPleadingLines"/>' ..
+  '<w:footerReference w:type="default" r:id="rIdSdPage"/>' ..
     '<w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="720" w:bottom="960" w:left="2160" ' ..
     'w:header="720" w:footer="360" w:gutter="0"/><w:pgBorders w:offsetFrom="text">' ..
     '<w:left w:val="double" w:sz="4" w:space="12" w:color="auto"/><w:right w:val="single" w:sz="4" w:space="7" ' ..
@@ -508,6 +533,7 @@ function Pandoc(doc)
     out[#out + 1] = xe.raw(section_end("lowerRoman"))
   end
   for _, x in ipairs(mem) do out[#out + 1] = x end
+  write_file("FORMBOOK_HEADERS", "rIdPleadingLines\t" .. pleading_header() .. "\n")
   write_file("FORMBOOK_FOOTERS", "rIdSdPage\t" .. footer() .. "\n")
   write_file("FORMBOOK_FINAL", sect_pr("decimal"))
   return pandoc.Pandoc(out, pandoc.Meta({}))

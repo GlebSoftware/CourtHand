@@ -6,7 +6,7 @@
 - Level: state-trial
 - Circuit: `ca9`
 - State / territory: California
-- Status: **in progress** (14%); manual status in `court.json`: `todo`
+- Status: **up for review** (14%); manual status in `court.json`: `todo`
 
 ## Checklist
 
@@ -18,20 +18,20 @@
 - [ ] docx engine passes (`usage/.check-docx.txt` valid)
 - [ ] a review file in `reviews/`
 
-Engines (doc folders passing / with that template): typst `2/3`, latex `—`, docx `2/3`.
+Engines (doc folders passing / with that template): typst `3/3`, latex `—`, docx `0/3`.
 
 `done` is set by a human in `court.json` (`"status": "done"`); nothing automated writes it.
 A court is `up for review` when `rules.md` is present and every doc folder under it with a `usage/INPUT-*.md` has a valid `usage/.check-typst.txt` stamp (`just eval` writes them; the default checks are `data/checks-default.yaml`).
 
 ## Doc folders
 
-2 of 3 doc folders with an INPUT pass the typst eval.
+3 of 3 doc folders with an INPUT pass the typst eval.
 
 | Doc type | Status | Typst | LaTeX | DOCX |
 |---|---|---|---|---|
-| [complaint](complaint) | up for review | pass | — | pass |
-| [motion-brief](motion-brief) | up for review | pass | — | pass |
-| [proposed-order](proposed-order) | in progress | untested | — | untested |
+| [complaint](complaint) | up for review | pass | — | fail |
+| [motion-brief](motion-brief) | up for review | pass | — | fail |
+| [proposed-order](proposed-order) | up for review | pass | — | fail |
 
 ## Folders
 
@@ -44,7 +44,7 @@ A court is `up for review` when `rules.md` is present and every doc folder under
 
 | Court | Alias | Status | Typst | LaTeX | DOCX | % |
 |---|---|---|---|---|---|---:|
-| [California Superior Court, San Diego County](san-diego-county) | `calsuperct-sandiego` | up for review | 2/2 | — | 2/2 | 14 |
+| [California Superior Court, San Diego County](san-diego-county) | `calsuperct-sandiego` | up for review | 2/2 | — | 0/2 | 14 |
 
 [Formbook index](../../../../../README.md) | [Status table](../../../../../STATUS.md)
 <!-- fb:generated:end -->

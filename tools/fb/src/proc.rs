@@ -8,13 +8,39 @@ pub fn have(tool: &str) -> bool {
     which(tool).is_some()
 }
 
-/// The first executable named `tool` on PATH.
+/// The first executable named `tool` on PATH; on Windows also `tool.exe`, `tool.cmd` and `tool.bat`.
 pub fn which(tool: &str) -> Option<PathBuf> {
+    let names: Vec<String> = if cfg!(windows) && Path::new(tool).extension().is_none() {
+        ["", ".exe", ".cmd", ".bat"]
+            .iter()
+            .map(|e| format!("{tool}{e}"))
+            .collect()
+    } else {
+        vec![tool.to_string()]
+    };
     std::env::var_os("PATH").and_then(|p| {
         std::env::split_paths(&p)
-            .map(|d| d.join(tool))
+            .flat_map(|d| names.iter().map(move |n| d.join(n)))
             .find(|f| f.is_file())
     })
+}
+
+/// `p` without the `\\?\` prefix that `std::fs::canonicalize` gives on Windows, which pandoc, typst and a working
+/// directory do not all accept (`\\?\UNC\server\share` becomes `\\server\share`).
+pub fn plain(p: PathBuf) -> PathBuf {
+    let s = p.to_string_lossy();
+    if let Some(rest) = s.strip_prefix(r"\\?\UNC\") {
+        return PathBuf::from(format!(r"\\{rest}"));
+    }
+    match s.strip_prefix(r"\\?\") {
+        Some(rest) => PathBuf::from(rest),
+        None => p,
+    }
+}
+
+/// `std::fs::canonicalize` without the Windows `\\?\` prefix (`plain`).
+pub fn canonical(p: impl AsRef<Path>) -> std::io::Result<PathBuf> {
+    std::fs::canonicalize(p).map(plain)
 }
 
 /// A scratch directory, removed with its contents when dropped.
@@ -161,6 +187,7 @@ mod tests {
         std::fs::remove_dir_all(&d).unwrap();
     }
 
+    #[cfg(unix)]
     #[test]
     fn move_crosses_a_real_tmpfs() {
         use std::os::unix::fs::MetadataExt;

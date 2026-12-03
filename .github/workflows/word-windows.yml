@@ -1,0 +1,84 @@
+# Word in, Word out on Windows (docs/WORD.md): builds fb natively on Windows and runs `fb word starter` and
+# `fb word format` end to end, then the round-trip proof (tools/word-roundtrip.sh) on a few doc types.
+# GitHub's Windows machines have no Microsoft Word, so LibreOffice makes the PDF here (FB_PDF=soffice); on a
+# computer with Word, Word makes it (the default on Windows). The Word check itself (tools/check-word.sh) needs Word
+# and runs on a person's own computer.
+name: word-windows
+on:
+  pull_request:
+    paths:
+      - "tools/fb/**"
+      - "lib/word/**"
+      - "lib/docx/**"
+      - "tools/word/**"
+      - "tools/word-roundtrip.sh"
+      - "tools/check-word*.sh"
+      - ".github/workflows/word-windows.yml"
+  push:
+    branches: ["word-harness*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: word-windows-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      FB_PDF: soffice
+      SOFFICE: C:\Program Files\LibreOffice\program\soffice.exe
+    steps:
+      - uses: actions/checkout@v4
+      - name: PowerShell scripts parse
+        shell: pwsh
+        run: |
+          $bad = 0
+          Get-ChildItem -Recurse -Include *.ps1 -Path tools, windows | ForEach-Object {
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$errors)
+            foreach ($e in $errors) { Write-Host "$($_.Name):$($e.Extent.StartLineNumber): $($e.Message)"; $bad++ }
+          }
+          if ($bad) { exit 1 }
+      - name: Tools (pandoc, poppler, zip, LibreOffice)
+        shell: pwsh
+        run: |
+          choco install -y --no-progress pandoc --version 3.8.3
+          choco install -y --no-progress zip unzip poppler jq
+          choco install -y --no-progress libreoffice-fresh
+          "C:\Program Files\Pandoc" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+          "C:\ProgramData\chocolatey\bin" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+      - name: Versions
+        run: |
+          pandoc --version | head -1
+          pdfinfo -v 2>&1 | head -1
+          zip -v | head -2
+          test -f "$SOFFICE" && echo "LibreOffice: $SOFFICE"
+      - name: Build fb
+        run: cargo build --release --manifest-path tools/fb/Cargo.toml
+      - name: Unit tests (word, engines, proc)
+        run: "cargo test --release --manifest-path tools/fb/Cargo.toml -- word:: engines::tests proc::"
+      - name: Word in, Word out
+        run: |
+          export FB_ROOT="$PWD"
+          fb=tools/fb/target/release/fb.exe
+          mkdir -p out
+          "$fb" word starter cand motion-brief out/starter.docx
+          "$fb" word format cand motion-brief out/starter.docx out/formatted.docx --keep-md
+          test -s out/formatted.docx
+          pdfinfo out/formatted.pdf | grep Pages
+      - name: Round trip
+        run: |
+          FB="$PWD/tools/fb/target/release/fb.exe" bash tools/word-roundtrip.sh \
+            courts/ninth-circuit/california/federal/northern-district/motion-brief \
+            courts/ninth-circuit/court-of-appeals \
+            courts/ninth-circuit/california/state/superior-court/motion-brief
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: word-windows-out
+          path: out/
