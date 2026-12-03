@@ -4,7 +4,7 @@
 
 .DESCRIPTION
   Used by `fb render --engine docx` when the PDF converter is Word (FB_PDF=word, the default on Windows; see
-  tools/fb/src/engines.rs), by `fb word pdf`, and by tools/check-word.sh on Windows.
+  tools/fb/src/engines.rs) and by tools/check-word.sh on Windows.
 
   Word runs hidden in an instance of its own: macros are off, no dialog can open, the file is opened read-only from a
   private copy and closed without saving. Word windows you already have open are not touched, and Word is quit only

@@ -269,7 +269,12 @@ export_via_word() {
       return 1
     fi
   elif [[ "$MODE" == "libreoffice" ]]; then
-    if ! FB_PDF=soffice FB_ROOT="$ROOT" cargo run -q --release --manifest-path "$ROOT/tools/fb/Cargo.toml" -- word pdf "$w_docx" "$pdf" >/dev/null 2>"$TMP/as.err"; then
+    # LibreOffice stands in for Word (tests the harness, not Word): a private profile, the PDF next to a copy
+    local lo_out="$TMP/lo-out"
+    mkdir -p "$lo_out"
+    if ! "${SOFFICE:-soffice}" "-env:UserInstallation=file://$TMP/lo-profile" --headless --convert-to pdf \
+        --outdir "$lo_out" "$w_docx" >/dev/null 2>"$TMP/as.err" ||
+       ! mv -f "$lo_out/$(basename "${w_docx%.docx}").pdf" "$pdf" 2>>"$TMP/as.err"; then
       printf 'FAIL %s [W0]: LibreOffice export failed (%s)\n' "$context" "$(tr '\n' ' ' < "$TMP/as.err")" >&2
       rm -f "$w_docx"
       return 1
