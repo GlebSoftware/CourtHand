@@ -195,7 +195,7 @@ pub(crate) fn template_dir(root: &Path, alias: &str, dt: &str) -> Res<String> {
             format!("fb: no exact court alias '{alias}' (run: just find {alias})"),
         ));
     }
-    let sel: Vec<String> = lines
+    let sel: Vec<(bool, String)> = lines
         .iter()
         .filter(|line| line.starts_with("  doctype:"))
         .filter_map(|line| {
@@ -214,9 +214,21 @@ pub(crate) fn template_dir(root: &Path, alias: &str, dt: &str) -> Res<String> {
                         .and_then(crate::layout::split_id)
                         .is_some_and(|(doctype, _)| doctype == dt)
                 });
-            (is_named_folder || is_root_sample).then(|| folder.to_string())
+            (is_named_folder || is_root_sample).then(|| (rel == dt, folder.to_string()))
         })
         .collect();
+    // An exact doc-type name ("complaint") wins over a nested one that only ends with it
+    // ("san-diego-county/complaint").
+    let exact: Vec<String> = sel
+        .iter()
+        .filter(|(e, _)| *e)
+        .map(|(_, f)| f.clone())
+        .collect();
+    let sel: Vec<String> = if exact.len() == 1 {
+        exact
+    } else {
+        sel.into_iter().map(|(_, f)| f).collect()
+    };
     match sel.as_slice() {
         [one] => Ok(one.clone()),
         [] => Err(fail(

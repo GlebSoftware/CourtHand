@@ -27,7 +27,7 @@ for dir in "$@"; do
     [ -f "$input" ] || continue
     n=$((n + 1))
     id=$(basename "$input" .md); id=${id#INPUT-}
-    if [ "$dir" = "$court" ]; then dt=${id%-[0-9]*}; else dt=$(basename "$dir"); fi
+    if [ "$dir" = "$court" ]; then dt=${id%-[0-9]*}; else dt=${dir#"$court"/}; fi
     ctx="${dir#"$ROOT"/} $id"
     w="$TMP/$n"; mkdir -p "$w"
     if ! "$FB" word starter "$alias" "$dt" "$w/starter.docx" --sample "$input" >"$w/log" 2>&1 ||
