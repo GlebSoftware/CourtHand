@@ -36,7 +36,7 @@ requirement next to the exact sentence of the order it comes from, with a link, 
 
 ## Word templates
 
-Just want a Word file? **[Download the Word template library](https://github.com/GlebSoftware/courthand/releases/download/word-templates/CourtHand-Word-Templates.zip)**
+Just want a Word file? **[Download the Word template library](https://alikhver.com/courthand/CourtHand-Word-Templates.zip)**
 (a zip of .dotx templates). Unzip it, open your court's folder and double-click a template. Word opens a new document
 already set to the court's rules. Replace every [bracketed] placeholder with your own text. Judges with formatting
 rules of their own have their own versions, in the court's Judges folder. Check the court's current rules and the

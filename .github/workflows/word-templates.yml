@@ -3,9 +3,9 @@
 # are never committed: they are built again from the rules on every change, so they cannot drift from `fb word format`.
 #
 # Pull requests: the templates of the courts the PR touches, plus C.D. Cal. with its judges as a smoke test; any
-#   template that fails to build fails the check. The library is attached to the run as an artifact.
-# master (and by hand): the whole library, published as the release `word-templates` (a fixed download link:
-#   https://github.com/GlebSoftware/courthand/releases/download/word-templates/CourtHand-Word-Templates.zip).
+#   template that fails to build fails the check. Nothing is uploaded: the templates and the zip stay on the runner.
+# master (and by hand): the whole library, sent to alikhver.com as a pull request on the site repo (the only place the
+#   zip is published): https://alikhver.com/courthand/CourtHand-Word-Templates.zip. Nothing is published on GitHub.
 name: word-templates
 on:
   push:
@@ -27,7 +27,7 @@ on:
       - ".github/workflows/word-templates.yml"
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: word-templates-${{ github.ref }}
   cancel-in-progress: true
@@ -103,35 +103,41 @@ jobs:
         run: |
           cd "$(dirname "$LIB")"
           zip -q -r -X "$RUNNER_TEMP/CourtHand-Word-Templates.zip" "$(basename "$LIB")"
-          cp "$LIB/index.json" "$RUNNER_TEMP/CourtHand-Word-Templates.json"
-          ls -la "$RUNNER_TEMP"/CourtHand-Word-Templates.*
-      - uses: actions/upload-artifact@v4
-        with:
-          name: CourtHand-Word-Templates
-          path: |
-            ${{ runner.temp }}/CourtHand-Word-Templates.zip
-            ${{ runner.temp }}/CourtHand-Word-Templates.json
-          retention-days: 14
-      - name: Publish
+          ls -la "$RUNNER_TEMP/CourtHand-Word-Templates.zip"
+      # master only: the zip goes to alikhver.com and nowhere on GitHub (Gleb, 2026-12-03). The site repo gets it on the
+      # branch `courthand-templates` (force-pushed, so only the newest build is kept there) with a pull request; merging
+      # that PR deploys it to https://alikhver.com/courthand/CourtHand-Word-Templates.zip. Needs the secret
+      # SITE_REPO_TOKEN: a fine-grained token for GlebSoftware/alikhver.com with Contents and Pull requests read/write.
+      # Without it the step says so and the run still passes.
+      - name: Send to alikhver.com
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
         env:
-          GH_TOKEN: ${{ github.token }}
+          SITE_TOKEN: ${{ secrets.SITE_REPO_TOKEN }}
         run: |
-          tag=word-templates
-          made=$(jq '.templates | length' "$LIB/index.json")
-          notes="$RUNNER_TEMP/notes.md"
-          {
-            echo "Word templates (.dotx) set to each court's rules, and to judges' standing orders where the repo records them: $made templates."
-            echo
-            echo "Download **CourtHand-Word-Templates.zip**, unzip it, find your court's folder and double-click a template. Replace every [bracketed] placeholder. Check the court's current rules and the judge's orders before you file."
-            echo
-            echo "Built from commit ${GITHUB_SHA} by \`fb word library\` (docs/WORD-TEMPLATES.md). Rebuilt on every change to the rules."
-            echo
-            echo "Gleb Alikhver | Alikhver.com"
-          } > "$notes"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            gh release edit "$tag" --title "Word templates" --notes-file "$notes" --latest=false
-          else
-            gh release create "$tag" --title "Word templates" --notes-file "$notes" --target "$GITHUB_SHA" --latest=false
+          if [ -z "$SITE_TOKEN" ]; then
+            echo "::notice::SITE_REPO_TOKEN is not set: the library was built and checked but not sent to alikhver.com."
+            exit 0
           fi
-          gh release upload "$tag" "$RUNNER_TEMP/CourtHand-Word-Templates.zip" "$RUNNER_TEMP/CourtHand-Word-Templates.json" --clobber
+          repo=GlebSoftware/alikhver.com
+          branch=courthand-templates
+          site="$RUNNER_TEMP/site"
+          git clone -q --depth 1 "https://x-access-token:${SITE_TOKEN}@github.com/${repo}.git" "$site"
+          cd "$site"
+          git checkout -q -B "$branch"
+          sh scripts/update-courthand-templates.sh "$RUNNER_TEMP/CourtHand-Word-Templates.zip" "$GITHUB_SHA"
+          git add -A public/courthand src/content/courthand.ts
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git -c user.name="Gleb Alikhver" -c user.email="48231172+GlebSoftware@users.noreply.github.com" \
+            commit -q -m "CourtHand Word templates from courthand ${GITHUB_SHA::7}"
+          git push -q -f origin "$branch"
+          api="https://api.github.com/repos/${repo}/pulls"
+          auth=(-H "Authorization: Bearer ${SITE_TOKEN}" -H "Accept: application/vnd.github+json")
+          open=$(curl -fsS "${auth[@]}" "${api}?head=GlebSoftware:${branch}&state=open" | jq length)
+          if [ "$open" = "0" ]; then
+            body="The CourtHand Word template library, rebuilt from courthand commit ${GITHUB_SHA}. Merging deploys it to https://alikhver.com/courthand. Each new courthand build replaces this branch, so this PR always holds the newest library."
+            jq -n --arg b "$body" --arg h "$branch" '{title:"CourtHand Word templates update", head:$h, base:"main", body:$b}' \
+              | curl -fsS "${auth[@]}" -X POST "$api" -d @- >/dev/null
+            echo "opened a pull request on ${repo}"
+          else
+            echo "updated the open pull request on ${repo}"
+          fi

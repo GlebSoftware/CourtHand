@@ -1,9 +1,10 @@
 # Word templates (.dotx)
 
 A Word template for each court filing that has a Word engine, set to the court's rules, and one for each judge whose
-standing order the repo records. Built by `fb word library`, never by hand, and published as a zip for download:
+standing order the repo records. Built by `fb word library`, never by hand, and published as a zip on alikhver.com
+(the only place it is published; page: https://alikhver.com/courthand):
 
-**https://github.com/GlebSoftware/courthand/releases/download/word-templates/CourtHand-Word-Templates.zip**
+**https://alikhver.com/courthand/CourtHand-Word-Templates.zip**
 
 ## What a template is
 
@@ -66,9 +67,17 @@ its line is removed.
 
 - **Pull request** touching `courts/`, `lib/`, `data/`, `fonts/` or `tools/fb/`: the templates of the courts the PR
   touches, plus C.D. Cal. and its judges; a template that fails fails the check; every `.dotx` must be a Word template,
-  and the first 25 must open in LibreOffice. The zip is attached to the run.
-- **master**: the whole library, uploaded to the release `word-templates` (replaced on every run, so the link above
-  stays the same).
+  and the first 25 must open in LibreOffice. Nothing is uploaded.
+- **master**: the whole library, sent to the site repo `GlebSoftware/alikhver.com`: the step runs that repo's
+  `scripts/update-courthand-templates.sh`, force-pushes the branch `courthand-templates` and opens a pull request
+  there (or updates the open one). Merging it deploys the zip to the link above, which never changes. The step needs
+  the repo secret `SITE_REPO_TOKEN` (a fine-grained token for that one repo, Contents and Pull requests read/write);
+  without it the library is built and checked but not sent.
+
+The zip is never published on GitHub: no release, no run artifact (Gleb, 2026-12-03).
+
+To update the site by hand instead: build the library (`fb word library <dir>`), zip the folder, and in the site repo
+run `sh scripts/update-courthand-templates.sh <zip> <courthand commit>`.
 
 Templates are not committed: they are rebuilt from the court folders on every change, so they cannot drift from the
 rules or from `fb word format`.
