@@ -55,11 +55,11 @@ What is stored is the court's text and the facts read from it. The feed's own co
 | `footnote.same_as_body` | footnotes at the body's size | sets `footnote.size` |
 | `footnote.exact_pt`, `footnote.min_pt` | a footnote size: exactly that, or a floor | sets `footnote.size` (a floor only raises it) |
 | `footnote.max_smaller_pt` | footnotes at most that many points under the body's | raises `footnote.size` if needed |
-
-The footnote facts of a profile are weighed together: the footnotes take the one exact size (`same_as_body`, `exact_pt`), else the highest floor, never lower than the court's; exact sizes that disagree, or an exact size under a floor, are a `CONFLICT`. "These typeface requirements apply to footnoted material" carries the body's rule over: a floor stays a floor.
-| `words.memorandum`, `words.opposition`, `words.reply` | a word limit for that paper | sets `words.limit`; the render stops over it |
+| `words.memorandum`, `words.opposition`, `words.reply` | a word limit for that paper | where the court's layout counts words (a `words` key: of the eleven districts, only C.D. Cal. and S.D.N.Y. motion briefs), sets `words.limit` and the render stops over it; elsewhere a note. Under a judge's order the count is always the text's: the layer drops `words.given`, so a `word_count` the filing states is not used (a note says so) and the certificate prints the counted number |
 | `pages.memorandum`, `pages.opposition`, `pages.reply` | a page limit for that paper | a note: the render does not count pages |
 | `certificate.required` | a certificate of compliance | checked: the layout sets one |
+
+The footnote facts of a profile are weighed together: the footnotes take the one exact size (`same_as_body`, `exact_pt`), else the highest floor, never lower than the court's; exact sizes that disagree, or an exact size under a floor, are a `CONFLICT`. "These typeface requirements apply to footnoted material" carries the body's rule over: a floor stays a floor.
 
 A floor never lowers what the local rule set: "no less than 12 point" leaves a 14-point court at 14. An opposition takes the memorandum's limit unless the order gives it its own; a reply takes only a reply's.
 

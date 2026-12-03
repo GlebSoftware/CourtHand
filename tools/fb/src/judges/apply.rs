@@ -462,6 +462,27 @@ impl Run<'_> {
         }
     }
 
+    /// Under a judge's order the count is always the text's: a layout that counts words drops `words.given`, the
+    /// frontmatter field that would state the count instead, so the render counts the text, stops over the limit and
+    /// the certificate prints the counted number. Whatever the judge's limit, and whether or not it differs.
+    fn counted(&mut self) {
+        let Some(w) = self.layout.get_mut("words").and_then(Value::as_mapping_mut) else {
+            return;
+        };
+        let Some(given) = w.remove("given") else {
+            return;
+        };
+        let field = given.as_str().map_or("the count".to_string(), |s| {
+            format!("`{s}` in the frontmatter")
+        });
+        self.lines.push(Line {
+            status: Status::Note,
+            text: format!("the word count is counted from the text: any count the filing states ({field}) is not used under a judge's order"),
+            quote: None,
+            url: None,
+        });
+    }
+
     fn rest(&mut self, p: &Profile) {
         for paper in PAPERS {
             if let Some((f, n)) = p
@@ -512,6 +533,7 @@ pub fn apply(layout: &Value, p: &Profile, ctx: &Ctx) -> Outcome {
             url: None,
         });
     }
+    r.counted();
     Outcome {
         layout: r.layout,
         lines: r.lines,
@@ -560,7 +582,7 @@ mod tests {
         }
     }
 
-    const LAYOUT: &str = "size: 14\nfootnote: {size: 14, pitch: single, gap: 7}\nwords: {limit: 7000, given: word_count}\nafter_tail:\n  - {text: CERTIFICATE OF COMPLIANCE}\n  - {text: \"this brief contains {xd.words} words, which complies with the word limit of L.R. 11-6.1.\"}\n";
+    const LAYOUT: &str = "size: 14\nfootnote: {size: 14, pitch: single, gap: 7}\nwords: {limit: 7000}\nafter_tail:\n  - {text: CERTIFICATE OF COMPLIANCE}\n  - {text: \"this brief contains {xd.words} words, which complies with the word limit of L.R. 11-6.1.\"}\n";
 
     fn court() -> CourtLayer {
         CourtLayer {
@@ -836,5 +858,64 @@ mod tests {
         let mut v = Value::from("A b A");
         assert_eq!(replace_text(&mut v, "a", "x"), 2);
         assert_eq!(v, Value::from("x b x"));
+    }
+
+    fn with_given() -> String {
+        LAYOUT.replace(
+            "words: {limit: 7000}",
+            "words: {limit: 7000, given: word_count}",
+        )
+    }
+
+    fn ctx_run(layout: &str, p: &Profile, paper: &str) -> Outcome {
+        let c = court();
+        apply(
+            &y(layout),
+            p,
+            &Ctx {
+                paper,
+                face: "Times New Roman",
+                order_date: None,
+                allow_unverified: false,
+                court: &c,
+            },
+        )
+    }
+
+    #[test]
+    fn a_stated_count_is_not_used_under_a_judge() {
+        // the judge's limit differs: the limit changes and the stated count goes
+        let p = profile(&[("words.reply", Value::from(4200.0), true)]);
+        let o = ctx_run(&with_given(), &p, "reply");
+        assert_eq!(statuses(&o), [Status::Applied, Status::Note, Status::Note]);
+        assert_eq!(get(&o.layout, &["words", "limit"]), Some(4200.0));
+        assert!(o.layout["words"].get("given").is_none());
+        let last = &o.lines[2];
+        assert!(last.text.contains("counted from the text"), "{}", last.text);
+        assert!(last.text.contains("`word_count`"), "{}", last.text);
+        assert!(!o.blocked());
+        // the judge's limit is the court's: the stated count still goes
+        let p = profile(&[("words.memorandum", Value::from(7000.0), true)]);
+        let o = ctx_run(&with_given(), &p, "memorandum");
+        assert_eq!(statuses(&o), [Status::Satisfied, Status::Note]);
+        assert_eq!(o.layout, y(LAYOUT));
+        // no word fact at all: the stated count goes all the same
+        let o = ctx_run(&with_given(), &profile(&[]), "memorandum");
+        assert_eq!(statuses(&o), [Status::Note, Status::Note]);
+        assert_eq!(o.layout, y(LAYOUT));
+    }
+
+    #[test]
+    fn a_layout_that_states_no_count_gets_no_line() {
+        let p = profile(&[("words.memorandum", Value::from(7000.0), true)]);
+        // `words` without `given`
+        let o = ctx_run(LAYOUT, &p, "memorandum");
+        assert_eq!(statuses(&o), [Status::Satisfied]);
+        assert_eq!(o.layout, y(LAYOUT));
+        // no `words` at all
+        let o = ctx_run("size: 12\n", &p, "memorandum");
+        assert_eq!(statuses(&o), [Status::Note]);
+        assert!(!o.lines[0].text.contains("counted from the text"));
+        assert_eq!(o.layout, y("size: 12\n"));
     }
 }

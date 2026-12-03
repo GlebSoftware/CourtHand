@@ -85,7 +85,7 @@ Profiles include magistrate judges where the source lists them. Of the 92 judges
 
 - It is not legal advice. You, the attorney, check the judge's current order before you file.
 - It stops rather than guesses. When a requirement could not be found in the court's own copy of the order (`UNVERIFIED`), or when a judge wants a type size or typeface the court's template does not use (`CONFLICT`), the build stops and says why.
-- Page limits are reported, not enforced. A word limit is checked only where the court's template counts words (today the Central District of California and the Southern District of New York): there the build stops over the limit, counting the `word_count` your filing states for its certificate of compliance or, when it states none, the words it counts itself, so keep that number accurate. In the other districts a judge's word limit is reported, like a page limit.
+- Page limits are reported, not enforced. A word limit is enforced only where the court's template counts words (today the Central District of California and the Southern District of New York): there the build counts the words of your text itself, ignores any `word_count` the filing states, prints the counted number in the certificate of compliance, and stops over the limit. In the other districts a judge's word limit is reported, like a page limit.
 - Word output is best effort. Some layouts, pleading paper above all, do not come out right in Word ([docs/DOCX.md](docs/DOCX.md)).
 
 ## How it stays current
