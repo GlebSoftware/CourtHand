@@ -59,8 +59,63 @@ function Pandoc(doc)
     tbl,
     pandoc.Para({ pandoc.Strong(pandoc.Inlines(MARK_BODY)) }),
   }
+  -- a template marker (an HTML comment such as <!--signature-->) has no place in Word: it is written as its own
+  -- text, which from-word.lua reads back as the marker
+  local function marker(text)
+    return text:match("^%s*<!%-%-[%w%-]+%-%->%s*$") ~= nil
+  end
+  -- a marker the sample writes on the same line as its paragraph ("<!--unnumbered--> Text") goes at the start of
+  -- that paragraph, since some templates read it from the paragraph's own line
+  local source = ""
+  local f = PANDOC_STATE.input_files[1] and io.open(PANDOC_STATE.input_files[1], "rb")
+  if f then
+    source = f:read("a")
+    f:close()
+  end
+  local function same_line(text)
+    local m = text:gsub("^%s+", ""):gsub("%s+$", "")
+    local start = source:find(m, 1, true)
+    while start do
+      if source:sub(start + #m):match("^[ \t]+%S") then
+        return true
+      end
+      start = source:find(m, start + 1, true)
+    end
+    return false
+  end
+  local body = doc.blocks:walk({
+    Blocks = function(bs)
+      local out = pandoc.Blocks({})
+      local i = 1
+      while i <= #bs do
+        local b, nxt = bs[i], bs[i + 1]
+        if b.t == "RawBlock" and b.format == "html" and marker(b.text) and nxt and nxt.t == "Para"
+            and same_line(b.text) then
+          local ils = pandoc.Inlines({ pandoc.Str((b.text:gsub("^%s+", ""):gsub("%s+$", ""))), pandoc.Space() })
+          ils:extend(nxt.content)
+          out:insert(pandoc.Para(ils))
+          i = i + 2
+        else
+          out:insert(b)
+          i = i + 1
+        end
+      end
+      return out
+    end,
+  }):walk({
+    RawInline = function(r)
+      if r.format == "html" and marker(r.text) then
+        return pandoc.Str(r.text)
+      end
+    end,
+    RawBlock = function(r)
+      if r.format == "html" and marker(r.text) then
+        return pandoc.Para({ pandoc.Str((r.text:gsub("^%s+", ""):gsub("%s+$", ""))) })
+      end
+    end,
+  })
   local blocks = pandoc.Blocks(head)
-  blocks:extend(doc.blocks)
+  blocks:extend(body)
   -- the sample's frontmatter is in the table; pandoc would print a title from it
   return pandoc.Pandoc(blocks, pandoc.Meta({}))
 end

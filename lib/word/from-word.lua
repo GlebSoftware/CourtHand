@@ -168,6 +168,28 @@ local function empty(b)
   return only_text and trim((pandoc.utils.stringify(b):gsub("\u{00A0}", " "))) == ""
 end
 
+-- a template marker that starter.lua wrote out as text (<!--signature-->, <!--unnumbered-->), back to the raw
+-- marker the court's template reads
+local function markers(s)
+  local text = s.text
+  if not text:find("<!%-%-[%w%-]+%-%->") then
+    return nil
+  end
+  local fmt = FORMAT:match("^commonmark") and "commonmark" or FORMAT
+  local out, pos = {}, 1
+  for a, m, b in text:gmatch("()(<!%-%-[%w%-]+%-%->)()") do
+    if a > pos then
+      out[#out + 1] = pandoc.Str(text:sub(pos, a - 1))
+    end
+    out[#out + 1] = pandoc.RawInline(fmt, m)
+    pos = b
+  end
+  if pos <= #text then
+    out[#out + 1] = pandoc.Str(text:sub(pos))
+  end
+  return out
+end
+
 function Pandoc(doc)
   local found, rows, start = false, {}, 1
   for i, b in ipairs(doc.blocks) do
@@ -201,5 +223,5 @@ function Pandoc(doc)
       end
     end
   end
-  return pandoc.Pandoc(body, pandoc.Meta({})):walk({ Str = keep_quotes })
+  return pandoc.Pandoc(body, pandoc.Meta({})):walk({ Str = markers }):walk({ Str = keep_quotes })
 end

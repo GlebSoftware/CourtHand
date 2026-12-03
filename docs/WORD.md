@@ -71,7 +71,7 @@ latest run. The differences that remain are edge cases of the markdown samples, 
   `texas/state/court-of-civil-appeals`) gets a count a few words different, because the markdown is written again
   (list markers and escapes are counted as words there);
 - a numbered list inside a block quote comes back as a list without the quote's indent;
-- a raw HTML block or comment in the sample is dropped;
+- a raw HTML block in the sample is dropped (a template marker such as `<!--signature-->` or `<!--unnumbered-->` is kept: the starter shows it as text, and `format` reads it back);
 - nested straight quotes the sample's own reader paired oddly (`"Court's ... complaint "in the face`).
 
 ## The real-Word check (W0 to W5)
