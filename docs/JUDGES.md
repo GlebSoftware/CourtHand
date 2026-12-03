@@ -19,7 +19,7 @@ just judges show cacd aenlle-rocha-fernando          # the facts, their sentence
 just judges check cacd                               # every profile against every doc type on the model
 
 just build cacd motion-brief brief.md brief.pdf --judge aenlle-rocha-fernando
-just build cacd motion-brief reply.md reply.pdf --judge aenlle-rocha-fernando --paper reply --engine docx
+just build cacd motion-brief reply.md reply.docx.pdf --judge aenlle-rocha-fernando --paper reply --engine docx   # writes reply.docx and its PDF
 ```
 
 A filing can name its judge instead of the option, in its frontmatter:

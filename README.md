@@ -1,3 +1,106 @@
+<!-- judges-fork:start -->
+# Judge-aware court filing templates <!-- working title: the project name will be replaced -->
+
+You write your brief in plain text. It comes out formatted to the court's rules and to the assigned judge's standing order, as a PDF or a Word file. This project is built on [formbook](https://github.com/davidawad/formbook) by David Awad, which supplies the court templates.
+
+## Why the judge matters
+
+The court's local rules are only part of it. Many judges add formatting rules of their own in a standing order, and a brief that follows the local rules can still break them. Two examples from the profiles in this repository, both in the Central District of California:
+
+- Judge Fernando L. Aenlle-Rocha caps replies at 4,200 words ("Replies shall not exceed 4,200 words ..."). The court's local rule (L.R. 11-6.1) allows 7,000.
+- Judge Otis D. Wright II requires 12-point footnotes ("Footnotes shall be in 12-point font and shall be used sparingly."). The court's template sets them at 14 point, the size of the text.
+
+## Set it up with your AI
+
+This needs an AI assistant that can run commands on your computer: Claude Code, the Claude desktop app in its code or Cowork mode, Codex, or Cursor. It works on macOS and Linux; on Windows, use it inside WSL (the Windows Subsystem for Linux). A chat-only assistant, one that can only talk, cannot do it.
+
+Paste this to your assistant:
+
+```text
+Set up the judge-aware court filing templates from https://github.com/GlebSoftware/formbook for me.
+
+1. Clone https://github.com/GlebSoftware/formbook into ~/formbook and work in that folder.
+2. Read skills/formbook/SKILL.md and docs/JUDGES.md before you do anything else.
+3. Check that git, curl, perl, a C compiler (Ubuntu or WSL: the build-essential package; macOS: the
+   Xcode Command Line Tools) and Rust's cargo are installed. Ask me before you install anything that is
+   missing; install Rust with rustup (https://rustup.rs).
+4. Run `bash tools/bootstrap.sh` from the repository folder. Use bash, not sh: on Ubuntu, sh is a
+   different shell and the script fails there. It installs the typesetting tools into
+   ~/.local/share/formbook without administrator rights and can take a while. If the only tools it
+   reports MISSING are `bend` and `br`, that is fine: those are for template contributors.
+5. Put the tools on the PATH in every shell you use for this: the line the bootstrap prints, or
+   export PATH="$HOME/.local/share/formbook/env/bin:$(echo "$HOME"/.local/share/formbook/texlive/bin/*):$PATH"
+6. If I want Word files, check `soffice --version` (LibreOffice). If it is missing, ask me before you
+   install it.
+7. Some court templates use the exact Times New Roman files pinned in data/render-pin.json. If a build
+   stops and asks for them, tell me and ask before you install them (Ubuntu or WSL: the
+   ttf-mscorefonts-installer package; on a Mac the system copy is a different version and must not be
+   used: follow the error message). Until then, build with --engine latex (PDF) or --engine docx (Word).
+8. Confirm it works: run `just judges list cacd` and show me the first few lines.
+
+Then tell me what you installed and anything that did not work.
+```
+
+## Then ask for a filing
+
+Ask in your own words, for example:
+
+- "Here is my reply brief. Format it for Judge Aenlle-Rocha in the Central District of California, as a PDF."
+- "I am opposing a motion before Judge Wright in C.D. Cal. What does his standing order require, and can I have the brief as a Word file?"
+- "Which judges in the Eastern District of Pennsylvania have formatting requirements of their own?"
+
+Your assistant will run commands like these and show you what they print:
+
+```sh
+just judges list cacd                                   # the court's judges and what each one's order sets
+just judges show cacd aenlle-rocha-fernando             # each requirement, the order's own sentence, and its link
+just build cacd motion-brief reply.md reply.pdf --judge aenlle-rocha-fernando --paper reply
+just build cacd motion-brief opp.md opp.docx.pdf --judge wright-otis --paper opposition --engine docx   # opp.docx and a PDF of it
+```
+
+`--paper` says which paper it is (`memorandum`, the default, `opposition` or `reply`), because judges often set different limits for each. The build prints every requirement it applied or checked, with the sentence of the order it rests on, then a checklist of what it cannot do for you (hearing days, proposed orders, chambers copies). Your assistant should pass that checklist on to you.
+
+## What is covered today
+
+Judge profiles exist for 11 federal district courts. A judge-aware build covers each district's motion brief (a motion's memorandum, an opposition or a reply). Counted from `courts/**/judges/*.yaml`:
+
+| District court | Judges with a profile | Judges with formatting requirements on file |
+|---|---:|---:|
+| Central District of California (`cacd`) | 59 | 29 |
+| Northern District of California (`cand`) | 36 | 7 |
+| Middle District of Florida (`flmd`) | 56 | 0 |
+| Southern District of Florida (`flsd`) | 36 | 2 |
+| Northern District of Georgia (`gand`) | 15 | 0 |
+| Northern District of Illinois (`ilnd`) | 49 | 0 |
+| District of New Jersey (`njd`) | 37 | 0 |
+| Southern District of New York (`nysd`) | 65 | 0 |
+| Eastern District of Pennsylvania (`paed`) | 37 | 31 |
+| Northern District of Texas (`txnd`) | 24 | 1 |
+| Southern District of Texas (`txsd`) | 39 | 22 |
+| **Total** | **453** | **92** |
+
+Profiles include magistrate judges where the source lists them. Of the 92 judges with requirements on file, 87 have at least one requirement whose sentence was found word for word in the order the court itself publishes. A judge with no requirements on file gets the court's standard format. That is not a finding that the judge has none: it means none was read from the sources yet. Check the judge's order.
+
+## What it will not do
+
+- It is not legal advice. You, the attorney, check the judge's current order before you file.
+- It stops rather than guesses. When a requirement could not be found in the court's own copy of the order (`UNVERIFIED`), or when a judge wants a type size or typeface the court's template does not use (`CONFLICT`), the build stops and says why.
+- Page limits are reported, not enforced. A word limit is checked only where the court's template counts words (today the Central District of California and the Southern District of New York): there the build stops over the limit, counting the `word_count` your filing states for its certificate of compliance or, when it states none, the words it counts itself, so keep that number accurate. In the other districts a judge's word limit is reported, like a page limit.
+- Word output is best effort. Some layouts, pleading paper above all, do not come out right in Word ([docs/DOCX.md](docs/DOCX.md)).
+
+## How it stays current
+
+Court templates, new courts and rule updates arrive from formbook automatically, through a daily merge that is only kept when the judge features still work ([docs/UPSTREAM-SYNC.md](docs/UPSTREAM-SYNC.md)). Judge profiles are refreshed with `just judges sync <court>` ([docs/JUDGES.md](docs/JUDGES.md)). To add or fix a court template, contribute to [formbook](https://github.com/davidawad/formbook) itself; it flows here.
+
+## Credits and license
+
+GPL-3.0, the same license as formbook ([LICENSE](LICENSE), [NOTICE.md](NOTICE.md)). The court templates and tooling are by David Awad and formbook's contributors. The judge layer is by this project. Judge requirements are read from each court's own published orders, using [LawSnap's public judge pages](https://lawsnap.com/courts/) as the index.
+
+*Everything below this line is the upstream formbook README, kept in sync with formbook.*
+
+---
+<!-- judges-fork:end -->
+
 # formbook
 
 **Court-filing templates for markdown-first lawyers: write your brief in markdown, get a PDF that meets the court's rules, checked against a real filed example.**
@@ -14,8 +117,6 @@ Every template is checked against public record: each folder's `usage/` carries 
 - **"Up for review" means machine-checked, not human-reviewed.** No court is marked `done`; that status is set by hand, and no court has been human-verified yet.
 - **Typst is the reference engine; DOCX is best effort.** Word has no pleading-paper layout of its own: its line numbering counts only body text, so tables, footnotes and single-spaced blocks fall off the court's 28-line grid, and the workaround (the numbers in a page-anchored text box) draws differently in Word and in LibreOffice. Some DOCX outputs, pleading paper above all, will not look right and may never be able to; that is why the templates are written in Typst. Details: [docs/DOCX.md](docs/DOCX.md#pleading-paper-why-typst-is-the-reference-engine).
 - More pictures, and the command that regenerates each: [docs/showcase/README.md](docs/showcase/README.md). Per-court progress is in the [index](#index) at the bottom.
-
-**Judges' standing orders.** For the districts a judge feed covers, `just build <alias> <doctype> brief.md --judge <slug>` renders a filing on the court's layout under one judge's standing order: the judge's word limit for a reply, the footnote size the order sets. Each requirement is read from the order's own sentence and checked against the document the court hosts before it changes anything; what the render cannot enforce (hearing days, proposed orders) is listed for the filer. See [docs/JUDGES.md](docs/JUDGES.md).
 
 These templates are not legal advice and do not check your arguments or citations. Verify every output against the court's current rules before you file; the court index below marks what is finished and what is still in progress.
 

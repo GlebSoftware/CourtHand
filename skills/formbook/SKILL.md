@@ -20,6 +20,8 @@ export PATH="$HOME/.local/share/formbook/env/bin:$HOME/.local/share/formbook/tex
 sh tools/bootstrap.sh --check                                # lists any missing tool
 ```
 
+With this fork, run the bootstrap with `bash tools/bootstrap.sh` (not `sh`: on Ubuntu `sh` is dash, which stops at `set -o pipefail`). It needs Rust's `cargo` already installed (rustup), and it exits non-zero when only `bend` and `br` are missing, which a filing does not need; then put the toolchain on PATH as above.
+
 Typst plus poppler is enough to render and look at pages. `tools/check.sh` also needs gawk, jq, yq. LibreOffice (`soffice`) is only for the docx engine and is not installed by the bootstrap. Fonts and the cmarker package are vendored: nothing is downloaded at render time. Run every command from the repo root.
 
 ## USE a template
@@ -43,11 +45,29 @@ Typst plus poppler is enough to render and look at pages. `tools/check.sh` also 
    just render-filing <doctype-dir> ./my-filing/filing.md ./my-filing/filing.pdf
    ```
    This wrapper stages the file inside the doc-type folder (typst `--root` requires it), calls `tools/render.sh` (vendored fonts, `--ignore-system-fonts`, any warning fails), and cleans up. Equivalent by hand: copy the md to `<doctype-dir>/<name>.md` (not into `usage/`, whose names are linted) and run `sh tools/render.sh <doctype-dir> <name>.md <out.pdf>`, then delete the copy.
-   **If the filing is before a judge with a profile** (`just judges list <alias>`; 11 federal districts so far), build under that judge's standing order instead: `just build <alias> <doctype> ./my-filing/filing.md ./my-filing/filing.pdf --judge <slug>` (add `--paper reply` or `--paper opposition` for those papers, `--engine docx` for Word). It prints what the order changes on the court's layout (a word limit, a footnote size), stops on a conflict or an unverified requirement, and lists what it cannot enforce (hearing days, proposed orders, chambers copies). `just judges show <alias> <slug>` shows every requirement with the sentence of the order it rests on and its source. Read `docs/JUDGES.md`; the judge's own order still governs.
+   **If the filing is before a judge** (this fork's judge layer, 11 federal districts so far): build with `just build ... --judge <slug>` instead, following "Before a judge" below. Ask the user for the assigned judge when the court has judge profiles (`just judges list <alias>`) and the user has not said.
 5. **Verify.** Render every page and look at each one: `pdftoppm -r 80 -png filing.pdf pg`, then view all of them (not just page 1). Check: cover/caption fields, TOC page numbers, TOA entries, headings, footnotes on the right page, signature block, certificates, word/page count against the limit in the README. `pdffonts filing.pdf` should list only vendored fonts. Where the court folder has a `checks.yaml` (only `ca9` today), run `sh tools/check.sh courts/ninth-circuit/court-of-appeals` for its mechanical gates (it checks the court's own samples, not your filing).
 6. **Hand over** the PDF and the markdown, and name what the template does not do (the README's "Known gaps": e.g. paper cover color, disclosure statements, case-name italics are yours to add with `*...*`).
 
 Failure of a build is information: read the message. The templates `panic` on a missing frontmatter field, an unknown `toa:` key, a word count over the limit, a cover that cannot fit one page. Fix the markdown; do not edit the template to get past it for a filing.
+
+## Before a judge (this fork's judge layer)
+
+Many judges add formatting requirements of their own in a standing order (a lower word limit for replies, a footnote size). `fb build --judge` renders the filing on the court's layout with that judge's requirements applied. Details: `docs/JUDGES.md`. Only a doc type on the shared document model (with `typst/layout.yaml`; today each judge court's `motion-brief`) takes a judge.
+
+1. **Find the judge's slug from the name.** `just judges list <alias>` prints one line a judge: slug, a tab, the judge's name, a tab, the requirements read (`?` marks an unverified one). Match the user's name on the second column (by last name; ignore "Hon.", "Judge", middle initials, "Jr."). The slug is the first column; its form differs by court (`aenlle-rocha-fernando` in `cacd`, `pa-ed-kenney` in `paed`, `tx-nd-dj-brown` in `txnd`). If no line matches, the judge has no profile: say so and build without `--judge` (the court's standard format). If several match, ask the user which one; never guess.
+2. **Show the user the requirements.** `just judges show <alias> <slug> motion-brief` prints each requirement with the order's own sentence, its URL, whether it was verified in the court's copy of the order, and what it changes for each paper. Tell the user what the order sets, in plain words.
+3. **Pass `--paper` for an opposition or a reply.** `--paper memorandum` (the default: the moving party's memorandum of points and authorities), `--paper opposition`, `--paper reply`. Judges often set a different limit for each, so pass it whenever the filing is not the motion itself (or set `paper: reply` in the frontmatter).
+4. **Build.** `just build <alias> motion-brief ./my-filing/filing.md ./my-filing/filing.pdf --judge <slug> [--paper reply]`. For Word, add `--engine docx` and name the output `filing.docx.pdf`: it writes `filing.docx` and a PDF of it. Where the court's typst template needs the pinned Times New Roman files and they are missing, the typst engine stops; `--engine latex` gives a PDF without them.
+5. **Read every line the build prints and tell the user what matters:**
+   - `applied`: the court's layout changed for this judge (e.g. a reply of at most 4,200 words, 12-point footnotes). Tell the user, with the sentence and URL.
+   - `satisfied`: the court's layout already meets the requirement.
+   - `note`: the render cannot enforce it (page limits; a word limit where the court's template counts no words; the certificate's wording). Tell the user to check it themselves.
+   - `CONFLICT`: the build stopped. The judge orders something this layer does not change, usually a body type size or a typeface other than the court template's. Tell the user plainly that this judge needs a layout of their own, which has not been written and reviewed yet. Do not edit the template or the profile to get past it.
+   - `UNVERIFIED`: the build stopped. The requirement's sentence was not found in the court's own copy of the order. Show the user the sentence and the URL and ask them to read the order. Pass `--allow-unverified` only after the user confirms that the current order says it, and say that you did.
+   - `xdoc: the body has N words, over the limit of M`: the build stopped over the word limit. The count is the frontmatter's `word_count` when it is set, else the words counted. Tell the user how many words to cut; never raise the limit.
+6. **Relay the checklist.** After the output path the build prints `before you file` and a list of topics with links (hearing days, proposed orders, chambers copies, sealing, and more). Give that whole list to the user: the render enforces none of it.
+7. **Say what it is not.** A profile is as current as its last `just judges sync <alias>` (`just judges show` prints when the source last checked the orders). The user must read the judge's current order before filing. A judge with no requirements on file gets the court's standard format; that is not a finding that the judge has none.
 
 ## WRITE a new template (court or doc type not yet present)
 
