@@ -105,7 +105,7 @@ fn templates(dir: &Path, engine: &str) -> Vec<PathBuf> {
 
 /// The doc dir and its ancestors up to (not including) the `courts` folder.
 fn court_chain(dir: &Path) -> Vec<PathBuf> {
-    let abs = std::fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf());
+    let abs = crate::proc::canonical(dir).unwrap_or_else(|_| dir.to_path_buf());
     abs.ancestors()
         .take_while(|d| {
             d.file_name().is_some_and(|n| n != "courts") && !d.join("data/index.json").is_file()

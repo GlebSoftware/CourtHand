@@ -323,7 +323,7 @@ pub fn new_filing(args: &[String]) -> Res<ExitCode> {
             std::fs::create_dir_all(out).map_err(|e| fail(2, format!("fb new-filing: {out}: {e}")))?;
             std::fs::copy(&src, Path::new(out).join("filing.md"))
                 .map_err(|e| fail(2, format!("fb new-filing: {e}")))?;
-            let abs = std::fs::canonicalize(out)
+            let abs = crate::proc::canonical(out)
                 .map_err(|e| fail(2, format!("fb new-filing: {out}: {e}")))?;
             println!("template : {one}");
             println!("starting : {src_rel} -> {out}/filing.md");
@@ -369,9 +369,9 @@ pub fn render_filing(args: &[String]) -> Res<ExitCode> {
         ));
     }
     let root = repo_root()?;
-    let dir = std::fs::canonicalize(&args[0])
+    let dir = crate::proc::canonical(&args[0])
         .map_err(|e| fail(2, format!("fb render-filing: {}: {e}", args[0])))?;
-    let src = std::fs::canonicalize(&args[1])
+    let src = crate::proc::canonical(&args[1])
         .map_err(|e| fail(2, format!("fb render-filing: {}: {e}", args[1])))?;
     let out = args.get(2).map_or_else(|| default_pdf(&src), PathBuf::from);
     let out = if out.is_absolute() {

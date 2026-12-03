@@ -129,7 +129,7 @@ pub type Res<T> = Result<T, Fail>;
 pub fn repo_root() -> Res<std::path::PathBuf> {
     let cwd = std::env::current_dir().map_err(|e| fail(2, format!("fb: {e}")))?;
     std::env::var_os("FB_ROOT")
-        .map(|r| std::fs::canonicalize(&r).unwrap_or_else(|_| r.into()))
+        .map(|r| crate::proc::canonical(&r).unwrap_or_else(|_| r.into()))
         .or_else(|| {
             cwd.ancestors()
                 .find(|d| d.join("data/index.json").is_file())

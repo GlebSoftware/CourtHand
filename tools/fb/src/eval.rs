@@ -112,7 +112,7 @@ pub fn main(args: &[String]) -> Res<ExitCode> {
     }
     let root = repo_root()?;
     let start = dir.map_or_else(|| root.join("courts"), |d| root.join(d));
-    let start = std::fs::canonicalize(&start)
+    let start = crate::proc::canonical(&start)
         .map_err(|e| fail(2, format!("fb eval: {}: {e}", start.display())))?;
     let (own, folders): (Vec<_>, Vec<_>) = doc_folders(&start)
         .into_iter()
