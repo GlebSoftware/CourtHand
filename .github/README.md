@@ -47,9 +47,9 @@ what it did. It asks before it installs anything.
 <summary>Setup text to paste to your assistant</summary>
 
 ```text
-Set up CourtHand, the judge-aware court filing templates, from https://github.com/GlebSoftware/formbook for me.
+Set up CourtHand, the judge-aware court filing templates, from https://github.com/GlebSoftware/courthand for me.
 
-1. Clone https://github.com/GlebSoftware/formbook into ~/courthand and work in that folder.
+1. Clone https://github.com/GlebSoftware/courthand into ~/courthand and work in that folder.
 2. Read skills/formbook/SKILL.md and docs/JUDGES.md before you do anything else.
 3. Check that git, curl, perl, a C compiler (Ubuntu or WSL: the build-essential package; macOS: the
    Xcode Command Line Tools) and Rust's cargo are installed. Ask me before you install anything that is
@@ -109,7 +109,7 @@ judges. Every other state's judges, and many federal judges, have nothing on fil
 
 **If you know a judge's specific requirements, please email me at
 [gleb@alikhver.com](mailto:gleb@alikhver.com) so I can add them, or
-[open an issue](https://github.com/GlebSoftware/formbook/issues/new).** Examples are a word limit, a font size, a
+[open an issue](https://github.com/GlebSoftware/courthand/issues/new).** Examples are a word limit, a font size, a
 rule about footnotes, or a required certificate. A link to the judge's standing order or procedures page is ideal.
 Telling me which court and judge it is helps too.
 
@@ -128,13 +128,13 @@ Telling me which court and judge it is helps too.
 ## Credits and license
 
 CourtHand is free and open source under the GNU General Public License v3
-([LICENSE](https://github.com/GlebSoftware/formbook/blob/master/LICENSE)). The court templates and tools come from
+([LICENSE](https://github.com/GlebSoftware/courthand/blob/master/LICENSE)). The court templates and tools come from
 [formbook](https://github.com/davidawad/formbook) by David Awad and its contributors, and they stay up to date with it
 automatically. CourtHand's judge layer is © 2026 Gleb Alikhver | Alikhver.com
-([NOTICE](https://github.com/GlebSoftware/formbook/blob/master/NOTICE.md)).
+([NOTICE](https://github.com/GlebSoftware/courthand/blob/master/NOTICE.md)).
 
 The name comes from court hand, the formal script that English courts kept their records in until the 1730s.
 The logo files are in [brand/](brand/).
 
 For developers: the technical documentation, the full court index and contributor instructions are in the
-[repository's main README](https://github.com/GlebSoftware/formbook/blob/master/README.md#formbook).
+[repository's main README](https://github.com/GlebSoftware/courthand/blob/master/README.md#formbook).
