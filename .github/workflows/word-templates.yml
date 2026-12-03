@@ -1,0 +1,137 @@
+# The Word template library (docs/WORD-TEMPLATES.md): `fb word library` makes one .dotx per court doc type with a Word
+# engine, and one per judge whose standing order the repo records, from the court folders themselves. The templates
+# are never committed: they are built again from the rules on every change, so they cannot drift from `fb word format`.
+#
+# Pull requests: the templates of the courts the PR touches, plus C.D. Cal. with its judges as a smoke test; any
+#   template that fails to build fails the check. The library is attached to the run as an artifact.
+# master (and by hand): the whole library, published as the release `word-templates` (a fixed download link:
+#   https://github.com/GlebSoftware/courthand/releases/download/word-templates/CourtHand-Word-Templates.zip).
+name: word-templates
+on:
+  push:
+    branches: [master]
+    paths:
+      - "courts/**"
+      - "lib/**"
+      - "data/**"
+      - "fonts/**"
+      - "tools/fb/**"
+      - ".github/workflows/word-templates.yml"
+  pull_request:
+    paths:
+      - "courts/**"
+      - "lib/**"
+      - "data/**"
+      - "fonts/**"
+      - "tools/fb/**"
+      - ".github/workflows/word-templates.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: word-templates-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  library:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      FB_PDF: soffice
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Tools (pandoc, LibreOffice, Times New Roman)
+        run: |
+          # the same pandoc as the Windows harness (word-windows.yml); Times New Roman is the one data/render-pin.json pins
+          echo "ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true" | sudo debconf-set-selections
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libreoffice-writer ttf-mscorefonts-installer poppler-utils zip unzip >/dev/null
+          curl -fsSL -o "$RUNNER_TEMP/pandoc.deb" https://github.com/jgm/pandoc/releases/download/3.8.3/pandoc-3.8.3-1-amd64.deb
+          sudo dpkg -i "$RUNNER_TEMP/pandoc.deb" >/dev/null
+          pandoc --version | head -1
+          soffice --version
+      - name: Build fb
+        run: cargo build -q --release --manifest-path tools/fb/Cargo.toml
+      - name: Which courts
+        id: scope
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "args=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git fetch -q origin "${{ github.base_ref }}"
+          changed="$RUNNER_TEMP/changed.txt"
+          git diff --name-only "origin/${{ github.base_ref }}...HEAD" > "$changed"
+          # each changed court file -> its court's alias (the longest court path that holds it), plus cacd
+          aliases=$(jq -r --rawfile c "$changed" '
+            ($c | split("\n") | map(select(length > 0))) as $files
+            | .courts | to_entries as $courts
+            | [ $files[] | . as $f
+                | ($courts | map(select(.value.path as $p | $f | startswith($p + "/"))) | sort_by(.value.path | length) | last)
+                | select(.) | .key ] + ["cacd"] | unique[]' data/index.json)
+          # a change to the shared library or the generator itself is checked on the smoke court
+          args=""
+          for a in $aliases; do args="$args --court $a"; done
+          echo "courts:$args"
+          echo "args=$args" >> "$GITHUB_OUTPUT"
+      - name: Make the templates
+        run: |
+          out="$RUNNER_TEMP/CourtHand Word Templates"
+          ./tools/fb/target/release/fb word library "$out" --jobs 4 ${{ steps.scope.outputs.args }} | tee "$RUNNER_TEMP/library.txt"
+          echo "LIB=$out" >> "$GITHUB_ENV"
+      - name: Every template opens
+        run: |
+          # each .dotx is a zip whose main part is a Word template, and LibreOffice opens and converts it (unzip reads a
+          # name as a pattern, so the brackets of [Content_Types].xml are escaped)
+          n=0
+          while IFS= read -r -d '' f; do
+            unzip -p "$f" '\[Content_Types\].xml' | grep -q 'wordprocessingml.template.main+xml' || { echo "not a template: $f"; exit 1; }
+            n=$((n + 1))
+          done < <(find "$LIB" -name '*.dotx' -print0)
+          echo "$n templates"
+          test "$n" -gt 0
+          probe="$RUNNER_TEMP/probe"; mkdir -p "$probe"
+          find "$LIB" -name '*.dotx' -print0 | head -z -n 25 | while IFS= read -r -d '' f; do
+            cp "$f" "$probe/t.dotx"
+            soffice -env:UserInstallation=file://$RUNNER_TEMP/lo --headless --convert-to pdf --outdir "$probe" "$probe/t.dotx" >/dev/null 2>&1
+            pages=$(pdfinfo "$probe/t.pdf" | awk '/^Pages:/ {print $2}')
+            test "${pages:-0}" -ge 1 || { echo "does not open: $f"; exit 1; }
+            rm -f "$probe/t.pdf"
+          done
+      - name: Zip
+        run: |
+          cd "$(dirname "$LIB")"
+          zip -q -r -X "$RUNNER_TEMP/CourtHand-Word-Templates.zip" "$(basename "$LIB")"
+          cp "$LIB/index.json" "$RUNNER_TEMP/CourtHand-Word-Templates.json"
+          ls -la "$RUNNER_TEMP"/CourtHand-Word-Templates.*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CourtHand-Word-Templates
+          path: |
+            ${{ runner.temp }}/CourtHand-Word-Templates.zip
+            ${{ runner.temp }}/CourtHand-Word-Templates.json
+          retention-days: 14
+      - name: Publish
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=word-templates
+          made=$(jq '.templates | length' "$LIB/index.json")
+          notes="$RUNNER_TEMP/notes.md"
+          {
+            echo "Word templates (.dotx) set to each court's rules, and to judges' standing orders where the repo records them: $made templates."
+            echo
+            echo "Download **CourtHand-Word-Templates.zip**, unzip it, find your court's folder and double-click a template. Replace every [bracketed] placeholder. Check the court's current rules and the judge's orders before you file."
+            echo
+            echo "Built from commit ${GITHUB_SHA} by \`fb word library\` (docs/WORD-TEMPLATES.md). Rebuilt on every change to the rules."
+            echo
+            echo "Gleb Alikhver | Alikhver.com"
+          } > "$notes"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release edit "$tag" --title "Word templates" --notes-file "$notes" --latest=false
+          else
+            gh release create "$tag" --title "Word templates" --notes-file "$notes" --target "$GITHUB_SHA" --latest=false
+          fi
+          gh release upload "$tag" "$RUNNER_TEMP/CourtHand-Word-Templates.zip" "$RUNNER_TEMP/CourtHand-Word-Templates.json" --clobber

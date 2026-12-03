@@ -41,11 +41,13 @@ pub fn main(args: &[String]) -> Res<ExitCode> {
         Some((c, rest)) if c == "starter" => starter(rest),
         Some((c, rest)) if c == "format" => format(rest),
         Some((c, rest)) if c == "pdf" => pdf(rest),
+        Some((c, rest)) if c == "template" => crate::wordlib::template(rest),
+        Some((c, rest)) if c == "library" => crate::wordlib::library(rest),
         _ => Err(fail(2, USAGE)),
     }
 }
 
-const USAGE: &str = "usage: fb word starter <alias> <doctype> <out.docx>\n       fb word format <alias> <doctype> <in.docx> <out.docx> [--judge <slug> [--paper memorandum|opposition|reply] [--allow-unverified]]\n       fb word pdf <in.docx> <out.pdf>";
+const USAGE: &str = "usage: fb word starter <alias> <doctype> <out.docx>\n       fb word format <alias> <doctype> <in.docx> <out.docx> [--judge <slug> [--paper memorandum|opposition|reply] [--allow-unverified]]\n       fb word pdf <in.docx> <out.pdf>\n       fb word template <alias> <doctype> <out.dotx> [--judge <slug>] [--keep-md]\n       fb word library <out-dir> [--court <alias>]... [--no-judges] [--jobs N] [--keep-going]";
 
 // ---------------------------------------------------------------- the table <-> frontmatter
 
@@ -333,7 +335,7 @@ fn shape_of(root: &Path, folder: &Path) -> Res<Value> {
     Ok(shape)
 }
 
-fn reader_of(folder: &Path) -> Res<String> {
+pub(crate) fn reader_of(folder: &Path) -> Res<String> {
     let d = folder.join("docx");
     if d.is_dir() {
         crate::docxref::pandoc_from(&d)
@@ -342,15 +344,15 @@ fn reader_of(folder: &Path) -> Res<String> {
     }
 }
 
-fn read(p: &Path) -> Res<String> {
+pub(crate) fn read(p: &Path) -> Res<String> {
     std::fs::read_to_string(p).map_err(|e| fail(2, format!("fb word: {}: {e}", p.display())))
 }
 
-fn write(p: &Path, s: &str) -> Res<()> {
+pub(crate) fn write(p: &Path, s: &str) -> Res<()> {
     std::fs::write(p, s).map_err(|e| fail(2, format!("fb word: {}: {e}", p.display())))
 }
 
-fn absolute(p: &str) -> Res<PathBuf> {
+pub(crate) fn absolute(p: &str) -> Res<PathBuf> {
     let p = PathBuf::from(p);
     if p.is_absolute() {
         return Ok(p);
@@ -360,7 +362,7 @@ fn absolute(p: &str) -> Res<PathBuf> {
         .join(p))
 }
 
-fn pandoc(cmd: &mut Command, what: &str) -> Res<()> {
+pub(crate) fn pandoc(cmd: &mut Command, what: &str) -> Res<()> {
     let o = crate::proc::capture(cmd)?;
     eprint!("{}", String::from_utf8_lossy(&o.stderr));
     if o.status.success() {
@@ -406,7 +408,7 @@ fn border_tables(doc: &str) -> String {
     out
 }
 
-fn court_name(folder: &Path) -> String {
+pub(crate) fn court_name(folder: &Path) -> String {
     let mut d = Some(folder);
     while let Some(p) = d {
         if let Some(v) = std::fs::read_to_string(p.join("court.json"))
@@ -618,7 +620,7 @@ fn sibling(out: &Path, ext: &str) -> PathBuf {
 }
 
 /// A staged copy of the filing inside the doc folder (pandoc and typst read it relative to the folder), removed on drop.
-struct Staged(PathBuf);
+pub(crate) struct Staged(pub(crate) PathBuf);
 impl Drop for Staged {
     fn drop(&mut self) {
         let _ = std::fs::remove_file(&self.0);
