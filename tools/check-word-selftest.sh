@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Mutation self-test for tools/check-word.sh: proves the real-Word harness passes an
 # unmodified control and catches corrupt OOXML (W0), shifted page-1 baselines (W2),
-# and missing pleading numbers / fallback fonts (W3/W4).
+# missing pleading numbers (W3) and pleading numbers pushed over the text (W3).
+# Runs wherever check-word.sh runs (FORMBOOK_WORD_MODE picks the mode; libreoffice tests the harness without Word).
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -96,4 +97,33 @@ if ! grep -Fq '[W3]' "$TMP/m3.err"; then
   exit 1
 fi
 
-printf 'WORD SELFTEST OK (control passed; 3/3 mutants caught: W0, W1/W2, W3)\n'
+# Mutant 4: push the pleading-number box 60 pt to the right, over the text -> must FAIL W3
+M4="$TMP/mutant-gutter"
+make_copy "$M4"
+mkdir -p "$TMP/m4-unzip"
+unzip -q "$M4/usage/OUTPUT-answer.docx" -d "$TMP/m4-unzip"
+moved=0
+for hf in "$TMP/m4-unzip"/word/ftr*.xml "$TMP/m4-unzip"/word/footer*.xml "$TMP/m4-unzip"/word/header*.xml; do
+  [[ -f "$hf" ]] || continue
+  if grep -q 'margin-left:4pt' "$hf"; then
+    awk '{ gsub(/margin-left:4pt/, "margin-left:64pt"); print }' "$hf" > "$hf.new"
+    mv "$hf.new" "$hf"
+    moved=1
+  fi
+done
+if (( ! moved )); then
+  printf 'FAIL SELFTEST: mutant-gutter found no pleading-number box to move\n' >&2
+  exit 1
+fi
+(cd "$TMP/m4-unzip" && zip -q -r "$M4/usage/OUTPUT-answer.docx" .)
+if bash "$HARNESS" "$M4" >"$TMP/m4.out" 2>"$TMP/m4.err"; then
+  printf 'FAIL SELFTEST: mutant-gutter (W3) was NOT caught\n' >&2
+  exit 1
+fi
+if ! grep -Fq '[W3]' "$TMP/m4.err"; then
+  cat "$TMP/m4.err" >&2
+  printf 'FAIL SELFTEST: mutant-gutter failed with unexpected gate (expected [W3])\n' >&2
+  exit 1
+fi
+
+printf 'WORD SELFTEST OK (control passed; 4/4 mutants caught: W0, W1/W2, W3, W3 gutter)\n'
