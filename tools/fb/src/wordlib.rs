@@ -59,7 +59,7 @@ fn is_count_key(k: &str) -> bool {
     k.contains("count") || k == "words" || k == "pages"
 }
 
-/// A lower-case token (`reply`, `district`, `12b6`) or a yes/no in any case: a switch a template reads, kept.
+/// A lower-case token (`reply`, `district`, `r12b6`) or a yes/no in any case: a switch a template reads, kept.
 fn is_switch(s: &str) -> bool {
     if matches!(
         s.to_ascii_lowercase().as_str(),
@@ -67,9 +67,14 @@ fn is_switch(s: &str) -> bool {
     ) {
         return true;
     }
-    let mut c = s.chars();
-    c.next()
-        .is_some_and(|f| f.is_ascii_lowercase() || f.is_ascii_digit())
+    // a case number ("26-cv-8973") is not a switch: a switch starts with a letter and has few digits, or is a short
+    // number ("11", a bankruptcy chapter)
+    let digits = s.chars().filter(char::is_ascii_digit).count();
+    if digits == s.len() {
+        return digits <= 3;
+    }
+    s.chars().next().is_some_and(|f| f.is_ascii_lowercase())
+        && digits <= 3
         && s.chars().all(|c| {
             c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, '_' | '-' | '.' | '/')
         })
@@ -155,8 +160,16 @@ fn with_kept_phrase(placeholder: String, sample: &str) -> String {
 /// A telephone or fax line (`Telephone: (334) 241-8000`): ten digits or more and few letters. A court's engine may
 /// check that the signature block has one (Fed. R. Civ. P. 11(a)), so it keeps its form with every digit a 0.
 fn is_phone(s: &str) -> bool {
-    s.chars().filter(char::is_ascii_digit).count() >= 10
-        && s.chars().filter(|c| c.is_alphabetic()).count() <= 15
+    const WORDS: &[&str] = &[
+        "telephone", "phone", "tel", "fax", "facsimile", "ph", "t", "f", "p", "c", "m", "cell", "mobile", "direct",
+        "office", "main", "ext", "x",
+    ];
+    // only digits and the words that name the line: a name or an address with digits is not a telephone line
+    let words_ok = s
+        .split(|c: char| !c.is_alphabetic())
+        .filter(|w| !w.is_empty())
+        .all(|w| WORDS.contains(&w.to_lowercase().as_str()));
+    s.chars().filter(char::is_ascii_digit).count() >= 10 && words_ok && !s.contains('@')
 }
 
 fn zero_digits(s: &str) -> String {
@@ -189,7 +202,16 @@ fn counsel_block(n: usize) -> Vec<Value> {
 /// `judge` (a display name) fills the fields that name the judge.
 pub fn blank_meta(meta: &Value, judge: Option<&str>, toa: Option<&str>) -> Value {
     fn walk(key: &str, v: &Value, judge: Option<&str>) -> Value {
-        if COURT_KEYS.contains(&key) {
+        // what names the court is text or lines of text; a list of records under such a key (a "designation" of
+        // record documents) is the case's own
+        let plain = match v {
+            Value::String(s) => s.len() <= 80,
+            Value::Array(a) => a.iter().all(|x| x.as_str().is_some_and(|s| s.len() <= 80)),
+            _ => false,
+        };
+        // a role ("Plaintiff,", "Defendants-Appellees.") is a word or two; "Counsel for Defendant, Acme Inc." is not
+        let role_ok = key != "designation" || v.as_str().is_some_and(|s| s.split_whitespace().count() <= 3);
+        if COURT_KEYS.contains(&key) && plain && role_ok {
             return v.clone();
         }
         match v {
@@ -1093,6 +1115,7 @@ mod tests {
             "hearing": {"date": "March 6, 2019", "judge": "Honorable André Birotte Jr."},
             "counsel": ["A", "B", "C"],
             "paper": "reply",
+            "docket": "26-cv-8973",
             "tables": true,
             "word_count": 1161,
             "chapter": 11,
@@ -1114,6 +1137,7 @@ mod tests {
         assert_eq!(b["hearing"]["judge"], json!("[Judge]"));
         assert_eq!(b["counsel"].as_array().map(Vec::len), Some(3));
         assert_eq!(b["paper"], json!("reply"));
+        assert_eq!(b["docket"], json!("[Case number]"));
         assert_eq!(b["tables"], json!(true));
         assert_eq!(b["word_count"], json!(0));
         assert_eq!(b["chapter"], json!(11));
@@ -1134,7 +1158,8 @@ mod tests {
         let m = json!({
             "lead_in": "Plaintiff Jane Roe alleges as follows:",
             "title": "COMPLAINT AND DEMAND FOR JURY TRIAL",
-            "signature": {"lines": ["Telephone: (334) 241-8000", "jroe@firm.com", "Email: jroe@firm.com"]},
+            "signature": {"lines": ["Telephone: (334) 241-8000", "jroe@firm.com", "Email: jroe@firm.com", "Roe: (614) 555-1212"]},
+            "designation": "COUNSEL FOR DEFENDANT, ACME INC.",
             "consent": "Yes",
             "counsel": [],
             "hearing": {"time": "10:00 a.m."}
@@ -1148,10 +1173,12 @@ mod tests {
             json!([
                 "Telephone: (000) 000-0000",
                 "[name]@[firm].com",
-                "Email: [name]@[firm].com"
+                "Email: [name]@[firm].com",
+                "[Signature line]"
             ])
         );
         assert_eq!(b["consent"], json!("Yes"));
+        assert_eq!(b["designation"], json!("[DESIGNATION]"));
         assert_eq!(b["counsel"], json!([]));
         assert_eq!(b["hearing"]["time"], json!("[Time]"));
     }

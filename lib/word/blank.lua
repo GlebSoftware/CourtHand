@@ -223,7 +223,13 @@ local function blank(blocks)
       local up = parent[lvl - 1] or 0
       if is_generic then
         what = (label or norm(text))
-        out:insert(b)
+        local lead = label and text:match("^(.-)%s*[-–—:]")
+        if lead and lead ~= "" then
+          -- "COUNT II: RECOVERY OF PAYMENTS TO ACME": the count stays, the claim is the case's own
+          out:insert(pandoc.Header(lvl, plain_text(lead .. " – [Name of the claim]"), pandoc.Attr("", b.attr.classes, b.attr.attributes)))
+        else
+          out:insert(b)
+        end
       elseif used[lvl] == up then
         dropping = lvl
         goto continue
@@ -240,7 +246,20 @@ local function blank(blocks)
       -- under a left-out heading
     elseif is_marker_block(b) then
       flush()
-      out:insert(b)
+      -- an HTML block that starts with a marker and goes on with text ("<!--unnumbered--> WHEREFORE, Plaintiff ..."):
+      -- the marker stays on the line, the text becomes a placeholder
+      local markers = b.text:match("^(%s*<!%-%-.-%-%->)") or b.text
+      local rest = b.text:sub(#markers + 1)
+      while rest:match("^%s*<!%-%-.-%-%->") do
+        local m = rest:match("^(%s*<!%-%-.-%-%->)")
+        markers = markers .. m
+        rest = rest:sub(#m + 1)
+      end
+      if rest:match("%S") then
+        out:insert(pandoc.RawBlock(b.format, markers .. " " .. (what and "[Write this section here.]" or "[Write here.]")))
+      else
+        out:insert(b)
+      end
     elseif (b.t == "Para" or b.t == "Plain") and #b.content > 0 and is_marker_inline(b.content[1]) then
       flush()
       local g = new_group()
