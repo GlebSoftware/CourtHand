@@ -1,0 +1,23 @@
+# Doc folders `fb word library` (docs/WORD-TEMPLATES.md) cannot make a Word template for yet, one a line:
+# `<alias> <doctype>  # why`. Their engines check the body for text a placeholder cannot stand in for (a consent to
+# final orders, the relief requested, a required heading) or fail on their own sample. The library lists them under
+# `known_gaps` and does not fail on them; one that builds again fails the library until its line is removed here.
+arb adversary-complaint  # arb-complaint: consent_to_final_orders must be "yes" or "no" (FRBP 7008(a))
+bap10 opening-brief  # fb render: a page number the multi-pass build looks for is not in the PDF
+ca6 answering-brief  # attempt to index a boolean value
+cavc opening-brief  # cavc-opening-brief: Vet. App. R. 28 needs a level-1 section `# summary of the argument` in this order
+cit motion-brief  # cit-motion-brief: the motion holds paragraphs and lists only, not Str
+ianb adversary-complaint  # ianb-adversary-complaint.lua:160: FRBP 7008(a): the complaint must state whether the pleader consents to final orders or judgment by the bankruptcy court
+ianb motion-brief  # ianb-motion-brief.lua:179: FRBP 9013(b): the motion must set out the relief requested
+lamb adversary-complaint  # lamb-adversary-complaint: the body must state whether the pleader consents to the entry of final orders (FRBP 7008(a))
+mab adversary-complaint  # mab.lua:260: mab-adversary-complaint: FRBP 7008(a) requires a statement of consent to the entry of final orders or judgment by the bankruptcy court
+mab motion-brief  # mab.lua:271: mab-motion-brief: FRBP 9013(b) requires the motion to set forth the relief or order requested
+michctapp petition-for-writ  # fb render: the pages did not settle in 5 passes (the multi-pass build oscillates on the placeholder text)
+mieb motion-brief  # mieb-motion-brief: the body has 1 documents but `titles` lists 3
+nebraskab adversary-complaint  # nebraskab-adversary-complaint: the complaint must state consent to the entry of final orders (FRBP 7008(a))
+ohnb motion-brief  # ohnb-motion-brief: the sample needs a '# MEMORANDUM' heading
+okd complaint  # the court's own sample fails too: okd-complaint.lua:65: attempt to call a nil value (field 'TableBody')
+pacommwct opening-brief  # fb render: the pages did not settle in 5 passes (the multi-pass build oscillates on the placeholder text)
+texapp opening-brief  # texapp.lua: the markdown needs exactly one {{contents}} line
+vaeb adversary-complaint  # vaeb docx: FRBP 7008(a): the complaint must say whether the proceeding is core or non-core
+vaeb motion-brief  # vaeb docx: LBR 9013-1(C): the motion must state the relief sought

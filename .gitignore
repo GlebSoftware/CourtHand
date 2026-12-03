@@ -10,3 +10,7 @@ out/
 
 # generated overlays (tools/overlay.sh, just overlay); never committed
 .overlay/
+
+# fb word format / fb word template stage a filing in the doc folder while they render it
+.staged-word-*.md
+.staged-template-*.md

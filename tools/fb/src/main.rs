@@ -50,6 +50,7 @@ mod tracker;
 mod typstface;
 mod unicode;
 mod word;
+mod wordlib;
 mod worklist;
 mod xmlfmt;
 

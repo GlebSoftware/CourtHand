@@ -34,6 +34,14 @@ real examples, both from the Central District of California:
 When you name the judge, CourtHand looks up that judge's requirements and applies them. It also prints each
 requirement next to the exact sentence of the order it comes from, with a link, so you can check it yourself.
 
+## Word templates
+
+Just want a Word file? **[Download the Word template library](https://github.com/GlebSoftware/courthand/releases/download/word-templates/CourtHand-Word-Templates.zip)**
+(a zip of .dotx templates). Unzip it, open your court's folder and double-click a template. Word opens a new document
+already set to the court's rules. Replace every [bracketed] placeholder with your own text. Judges with formatting
+rules of their own have their own versions, in the court's Judges folder. Check the court's current rules and the
+judge's order before you file.
+
 ## How to use it
 
 You need an AI assistant that can run programs on your computer. Claude Code, the Claude desktop app (in its code or
