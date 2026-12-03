@@ -187,6 +187,7 @@ mod tests {
         std::fs::remove_dir_all(&d).unwrap();
     }
 
+    #[cfg(unix)]
     #[test]
     fn move_crosses_a_real_tmpfs() {
         use std::os::unix::fs::MetadataExt;
