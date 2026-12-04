@@ -77,12 +77,15 @@ its line is removed.
 - **master** (each push that touches those paths, a run by hand, and the run the upstream sync starts after it
   pushes a merge, docs/UPSTREAM-SYNC.md): the whole library, sent to the site repo `GlebSoftware/alikhver.com`. The
   step sets up Node and runs that repo's `scripts/update-courthand-templates.sh <zip> <commit> <this checkout>`,
-  which unpacks the templates under `public/courthand/files/` and, from the checkout, writes the site's figures,
-  library list, judge facts and differences (`src/content/courthand*.ts`). It stages `public/courthand` and
-  `src/content`, force-pushes the branch `courthand-templates` and opens a pull request there (or updates the open
-  one). Merging it deploys the zip to the link above, which never changes. The step needs the repo secret
-  `SITE_REPO_TOKEN` (a fine-grained token for that one repo, Contents and Pull requests read/write); without it the
-  library is built and checked but not sent.
+  which writes data only, all under `public/courthand/`: the templates one file each in `files/`, the library's
+  index, and `files/data/*.json` (the site's figures, judge facts and differences, read from the checkout). The site
+  turns that data into its pages when it builds, after validating it and scanning every template (no macros, no
+  external links, no linked or embedded content); a template that fails the scan is held back on the site, left out
+  of its index and zips, and named in this step's log as a warning. The step stages `public/courthand`, force-pushes
+  the branch `courthand-templates` and opens a pull request there (or updates the open one). Merging it puts the
+  templates on the site; the full zip keeps the link above, which never changes, and is built there at deploy time.
+  The step needs the repo secret `SITE_REPO_TOKEN` (a fine-grained token for that one repo, Contents and Pull
+  requests read/write, and no Workflows permission); without it the library is built and checked but not sent.
 
 The zip is never published on GitHub: no release, no run artifact (Gleb, 2026-12-03).
 
