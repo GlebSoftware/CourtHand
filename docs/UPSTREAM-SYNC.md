@@ -87,7 +87,7 @@ Upstream merges conflict only where this fork and upstream change the same lines
 
 - **New fork-only files go in paths upstream will not create**: `tools/fb/src/judges/`, `courts/**/judges/`,
   `data/judge-sources.json`, `docs/JUDGES.md`, this file, `NOTICE.md`, `.github/scripts/upstream-sync.sh`,
-  `.github/workflows/upstream-sync.yml`.
+  `.github/workflows/upstream-sync.yml`, `.github/workflows/judges-sync.yml`, `.github/scripts/judges-diff.py`.
 - **In files upstream owns, insert; never rewrite an upstream line when an insertion will do**, and insert where
   upstream is unlikely to edit. Today the fork's footprint in upstream files is:
   - `tools/fb/src/main.rs`: `mod judges;` in its own commented group after upstream's module list (so rustfmt does
