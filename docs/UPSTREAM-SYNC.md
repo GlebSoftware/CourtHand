@@ -24,6 +24,10 @@ workflow"). It checks out `master` with full history and runs `.github/scripts/u
 
    If a gate fails, the merge is undone and the run stops. The gates do not test upstream's own generated files.
 5. If the merge passed, the workflow pushes it to `master`.
+6. After a pushed merge, it starts the Word template library (`word-templates.yml`, docs/WORD-TEMPLATES.md) on
+   `master` with `gh workflow run`, and the summary says so. A push made with `GITHUB_TOKEN` starts no other workflow,
+   so without this step the library would not be rebuilt after an automatic merge; a run started by hand
+   (`workflow_dispatch`) with that token does start. The job has `actions: write` for this one call.
 
 The report is printed in the log and written to the run's summary page, with the exact commands to finish the merge
 by hand when it could not be done automatically. Any failure (a conflict, a failed gate, a refused push) fails the
@@ -41,7 +45,8 @@ The workflow does not open issues (issues are disabled on this fork).
    create a personal access token (classic, with the `repo` and `workflow` scopes; or fine-grained, with Contents
    and Workflows read and write on this repository) and store it under Settings, Secrets and variables, Actions, as
    `UPSTREAM_SYNC_TOKEN`. Without it, merge those updates by hand (below). A push made with that token also starts
-   this repository's other workflows on `master`; a push made with `GITHUB_TOKEN` does not.
+   this repository's other workflows on `master`; a push made with `GITHUB_TOKEN` does not, which is why step 6 starts
+   the library itself. With the token both may start it; its concurrency group keeps the newer run.
 
 ## Running it by hand
 
