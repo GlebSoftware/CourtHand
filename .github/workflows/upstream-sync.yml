@@ -1,6 +1,7 @@
 # Fork-only (docs/UPSTREAM-SYNC.md): once a day, merge upstream formbook's master into this fork's master, check that
 # the judge layer still builds and runs on it (.github/scripts/upstream-sync.sh), and push the merge. A conflict, a
-# failed gate or a refused push fails the run; the run's summary says what happened and what to run locally.
+# failed gate or a refused push fails the run; the run's summary says what happened and what to run locally. After a
+# pushed merge it starts word-templates.yml on master, since a push made with the default token starts no workflow.
 name: upstream-sync
 on:
   schedule:
@@ -8,6 +9,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write # start word-templates.yml after a pushed merge
 concurrency:
   group: upstream-sync
   cancel-in-progress: false
@@ -57,3 +59,14 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           exit 1
+      # A push made with GITHUB_TOKEN starts no other workflow, so the Word template library would not be rebuilt after an
+      # automatic merge. A workflow_dispatch made with that token does run. This step runs only when the push above
+      # succeeded; with UPSTREAM_SYNC_TOKEN the push may also have started the library, and its concurrency group keeps
+      # only the newer of the two runs.
+      - name: Start the Word template library
+        if: steps.sync.outputs.merged == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run word-templates.yml --ref master --repo "$GITHUB_REPOSITORY"
+          echo "Started the Word template library (word-templates.yml) on master to rebuild after this merge." >> "$GITHUB_STEP_SUMMARY"

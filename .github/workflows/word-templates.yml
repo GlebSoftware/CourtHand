@@ -109,6 +109,17 @@ jobs:
       # that PR deploys it to https://alikhver.com/courthand/CourtHand-Word-Templates.zip. Needs the secret
       # SITE_REPO_TOKEN: a fine-grained token for GlebSoftware/alikhver.com with Contents and Pull requests read/write.
       # Without it the step says so and the run still passes.
+      # The site's script runs on Node (scripts/update-courthand-templates.mjs; Node's own modules only). It takes this
+      # checkout as a third argument and writes DATA only, all under public/courthand/: one file a template in
+      # files/, the library's index, and files/data/*.json (the counts and the judge differences the site shows, read
+      # from this checkout). The site validates that data and scans every template when it builds; a template that
+      # fails its scan is held back there and named in this step's log as a warning. An older site script reads only
+      # the first two arguments and writes src/content/courthand.ts, so this step works with either.
+      - name: Node for the site's script
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Send to alikhver.com
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
         env:
@@ -124,8 +135,10 @@ jobs:
           git clone -q --depth 1 "https://x-access-token:${SITE_TOKEN}@github.com/${repo}.git" "$site"
           cd "$site"
           git checkout -q -B "$branch"
-          sh scripts/update-courthand-templates.sh "$RUNNER_TEMP/CourtHand-Word-Templates.zip" "$GITHUB_SHA"
-          git add -A public/courthand src/content/courthand.ts
+          sh scripts/update-courthand-templates.sh "$RUNNER_TEMP/CourtHand-Word-Templates.zip" "$GITHUB_SHA" "$GITHUB_WORKSPACE"
+          git add -A public/courthand
+          # a site from before its move to data only keeps this generated file in git; today's site ignores it
+          git add -A src/content/courthand.ts 2>/dev/null || true
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git -c user.name="Gleb Alikhver" -c user.email="48231172+GlebSoftware@users.noreply.github.com" \
             commit -q -m "CourtHand Word templates from courthand ${GITHUB_SHA::7}"

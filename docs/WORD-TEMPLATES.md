@@ -10,8 +10,14 @@ standing order the repo records. Built by `fb word library`, never by hand, and 
 
 The court's own Word output (`fb render --engine docx`, the same path `fb word format` takes) for a filing whose
 every party's words are a `[placeholder]`, saved as a Word template: the main part's content type is
-`wordprocessingml.template.main+xml`, and the document properties name the court, the doc type and the judge. Double
-clicking it in Word opens a new document from it.
+`wordprocessingml.template.main+xml`, and the document properties name the court, the doc type and the judge (title
+and subject), with "CourtHand; court template" as keywords and Gleb Alikhver as author (`dc:creator` and
+`cp:lastModifiedBy`, written by `to_dotx` in tools/fb/src/wordlib.rs). Double clicking it in Word opens a new document
+from it.
+
+A document made from a template takes its author from the Word user's own name; the template file itself names Gleb
+Alikhver as its author (checked in Word on 2026-12-04). Only `fb word template` and `fb word library` write these
+properties: a filing formatted with `fb word format` never goes through `to_dotx` and does not carry his name.
 
 So it carries the court's page size, margins, face and size, line spacing and pleading line numbers, the caption, the
 signature block and the certificates, and the Word styles (Heading 1 to 3, block quotation, footnotes) the court's
@@ -68,16 +74,24 @@ its line is removed.
 - **Pull request** touching `courts/`, `lib/`, `data/`, `fonts/` or `tools/fb/`: the templates of the courts the PR
   touches, plus C.D. Cal. and its judges; a template that fails fails the check; every `.dotx` must be a Word template,
   and the first 25 must open in LibreOffice. Nothing is uploaded.
-- **master**: the whole library, sent to the site repo `GlebSoftware/alikhver.com`: the step runs that repo's
-  `scripts/update-courthand-templates.sh`, force-pushes the branch `courthand-templates` and opens a pull request
-  there (or updates the open one). Merging it deploys the zip to the link above, which never changes. The step needs
-  the repo secret `SITE_REPO_TOKEN` (a fine-grained token for that one repo, Contents and Pull requests read/write);
-  without it the library is built and checked but not sent.
+- **master** (each push that touches those paths, a run by hand, and the run the upstream sync starts after it
+  pushes a merge, docs/UPSTREAM-SYNC.md): the whole library, sent to the site repo `GlebSoftware/alikhver.com`. The
+  step sets up Node and runs that repo's `scripts/update-courthand-templates.sh <zip> <commit> <this checkout>`,
+  which writes data only, all under `public/courthand/`: the templates one file each in `files/`, the library's
+  index, and `files/data/*.json` (the site's figures, judge facts and differences, read from the checkout). The site
+  turns that data into its pages when it builds, after validating it and scanning every template (no macros, no
+  external links, no linked or embedded content); a template that fails the scan is held back on the site, left out
+  of its index and zips, and named in this step's log as a warning. The step stages `public/courthand`, force-pushes
+  the branch `courthand-templates` and opens a pull request there (or updates the open one). Merging it puts the
+  templates on the site; the full zip keeps the link above, which never changes, and is built there at deploy time.
+  The step needs the repo secret `SITE_REPO_TOKEN` (a fine-grained token for that one repo, Contents and Pull
+  requests read/write, and no Workflows permission); without it the library is built and checked but not sent.
 
 The zip is never published on GitHub: no release, no run artifact (Gleb, 2026-12-03).
 
 To update the site by hand instead: build the library (`fb word library <dir>`), zip the folder, and in the site repo
-run `sh scripts/update-courthand-templates.sh <zip> <courthand commit>`.
+run `sh scripts/update-courthand-templates.sh <zip> <courthand commit> <courthand checkout>` (Node needed; an older
+site script takes only the first two).
 
 Templates are not committed: they are rebuilt from the court folders on every change, so they cannot drift from the
 rules or from `fb word format`.

@@ -1,0 +1,161 @@
+# Fork-only (docs/JUDGES.md, "Weekly sync"): once a week, run `fb judges sync` for every court in
+# data/judge-sources.json, run the judge-layer gates the upstream sync runs (.github/scripts/upstream-sync.sh --gates),
+# and, if any profile changed, put the change on the branch `judges-sync` with a pull request into master that counts,
+# per court, the profiles changed and the facts added, removed or no longer verified (.github/scripts/judges-diff.py).
+#
+# It never pushes to master: a person reads every change to a judge's rules before it reaches a filing. Nothing
+# changed: the run says so and passes. A court whose feed or documents could not be read, a failed gate, or a pull
+# request GitHub refused fails the run, and the summary says which.
+name: judges-sync
+on:
+  schedule:
+    - cron: "19 9 * * 1" # Mondays 09:19 UTC, off the top of the hour and away from upstream-sync (07:37 daily)
+  workflow_dispatch:
+permissions:
+  contents: write # push the bot branch judges-sync
+  pull-requests: write # open or update its pull request
+concurrency:
+  group: judges-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      BRANCH: judges-sync
+      TITLE: "Judge profiles: weekly sync"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+      - name: Tools (curl, pdftotext, pandoc, PyYAML)
+        run: |
+          # fb judges sync fetches with curl, reads PDFs with pdftotext (poppler) and Word files with pandoc; the same
+          # pandoc as word-templates.yml. PyYAML is for judges-diff.py.
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends curl poppler-utils python3-yaml jq >/dev/null
+          curl -fsSL -o "$RUNNER_TEMP/pandoc.deb" https://github.com/jgm/pandoc/releases/download/3.8.3/pandoc-3.8.3-1-amd64.deb
+          sudo dpkg -i "$RUNNER_TEMP/pandoc.deb" >/dev/null
+          pandoc --version | head -1
+          pdftotext -v 2>&1 | head -1
+          /usr/bin/python3 -c "import yaml; print('PyYAML', yaml.__version__)"
+      - name: Build fb
+        run: cargo build -q --release --manifest-path tools/fb/Cargo.toml
+      - name: Sync every court
+        id: sync
+        run: |
+          fb=tools/fb/target/release/fb
+          failed=""
+          # the courts come from data/judge-sources.json, never a list typed here
+          for alias in $(jq -r '.courts | keys[]' data/judge-sources.json); do
+            echo "::group::fb judges sync $alias"
+            if "$fb" judges sync "$alias" > "$RUNNER_TEMP/sync-$alias.log" 2>&1; then
+              cat "$RUNNER_TEMP/sync-$alias.log"
+            else
+              rc=$?
+              cat "$RUNNER_TEMP/sync-$alias.log"
+              echo "::error::fb judges sync $alias exited $rc"
+              failed="$failed $alias"
+            fi
+            echo "::endgroup::"
+          done
+          {
+            echo "## Judge sync"
+            echo ""
+            for alias in $(jq -r '.courts | keys[]' data/judge-sources.json); do
+              log="$RUNNER_TEMP/sync-$alias.log"
+              wrote=$(grep -c '^WROTE' "$log" || true)
+              unread=$(grep -c '; unread:' "$log" || true)
+              gone=$(grep -c '^GONE' "$log" || true)
+              case " $failed " in
+                *" $alias "*) echo "- $alias: FAILED: $(tail -n 1 "$log")" ;;
+                *) echo "- $alias: $wrote profile(s) written, $unread with a document that could not be read, $gone no longer in the feed" ;;
+              esac
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "failed=${failed# }" >> "$GITHUB_OUTPUT"
+          git add -A -- ':(glob)courts/**/judges/*.yaml'
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            printf '\nNo judge profile changed: nothing to propose.\n' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+          # sync writes only profiles; anything else it changed is reported, never committed
+          other=$(git status --porcelain --untracked-files=all | grep -v '^A  \|^M  ' || true)
+          if [ -n "$other" ]; then
+            printf '\nOther files changed by the sync (not committed):\n\n```\n%s\n```\n' "$other" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Judge-layer gates
+        if: steps.sync.outputs.changed == 'true'
+        # the same gates as the upstream sync, from its own script: fb build, cargo test judges, and fb judges check
+        # for every court (exit 0 or 1 passes; 1 lists known conflicts). Exit 3 means a gate failed.
+        run: bash .github/scripts/upstream-sync.sh --gates
+      - name: What changed
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          FAILED: ${{ steps.sync.outputs.failed }}
+        run: |
+          /usr/bin/python3 .github/scripts/judges-diff.py HEAD > "$RUNNER_TEMP/diff.md"
+          {
+            echo "The weekly \`fb judges sync\` of every court in \`data/judge-sources.json\`, from master at ${GITHUB_SHA::7}."
+            echo ""
+            cat "$RUNNER_TEMP/diff.md"
+            echo ""
+            if [ -n "$FAILED" ]; then
+              echo "Not synced this week (\`fb judges sync\` failed for them; the run's log says why): $FAILED."
+              echo ""
+            fi
+            echo "The judge-layer gates passed (fb build, \`cargo test judges\`, \`fb judges check\` for every court)."
+            echo "Read each changed fact in the judge's order (\`fb judges show <alias> <slug>\`) before merging: a merged"
+            echo "profile changes the filings built with \`--judge\`. Each weekly run replaces this branch with a fresh sync"
+            echo "of master. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          } > "$RUNNER_TEMP/body.md"
+          printf '\n### What changed\n\n' >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/diff.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Push the branch and open or update the pull request
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Judge profiles: weekly sync" -m "fb judges sync for every court in data/judge-sources.json; run ${GITHUB_RUN_ID}."
+          # the workflow's own bot branch, rebuilt from master each week, so a force-push is safe; never master
+          git push -q -f origin "HEAD:refs/heads/$BRANCH"
+          echo "Pushed the branch \`$BRANCH\` as $(git rev-parse --short HEAD)." >> "$GITHUB_STEP_SUMMARY"
+          pr=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --base master --state open --json number --jq '.[0].number // empty')
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file "$RUNNER_TEMP/body.md"
+            echo "Updated pull request #$pr." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if gh pr create --repo "$GITHUB_REPOSITORY" --base master --head "$BRANCH" --title "$TITLE" \
+              --body-file "$RUNNER_TEMP/body.md" > "$RUNNER_TEMP/pr.out" 2>&1; then
+            echo "Opened pull request $(tail -n 1 "$RUNNER_TEMP/pr.out")." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          cat "$RUNNER_TEMP/pr.out"
+          {
+            echo ""
+            echo "### Pull request NOT opened"
+            echo "The branch \`$BRANCH\` is pushed, but GitHub refused to open the pull request:"
+            echo ""
+            echo '```'
+            cat "$RUNNER_TEMP/pr.out"
+            echo '```'
+            if grep -qi 'not permitted to create or approve pull requests' "$RUNNER_TEMP/pr.out"; then
+              echo "Enable it under Settings, Actions, General, Workflow permissions, \"Allow GitHub Actions to create and"
+              echo "approve pull requests\", then run this workflow again, or open the pull request from \`$BRANCH\` by hand."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+      - name: Courts that did not sync
+        if: steps.sync.outputs.failed != ''
+        env:
+          FAILED: ${{ steps.sync.outputs.failed }}
+        run: |
+          printf '\n### Not synced: %s\nTheir logs are in the step "Sync every court".\n' "$FAILED" >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::fb judges sync failed for: $FAILED"
+          exit 1

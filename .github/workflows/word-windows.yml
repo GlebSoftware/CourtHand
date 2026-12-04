@@ -61,7 +61,7 @@ jobs:
       - name: Build fb
         run: cargo build --release --manifest-path tools/fb/Cargo.toml
       - name: Unit tests (word, engines, proc)
-        run: "cargo test --release --manifest-path tools/fb/Cargo.toml -- word:: engines::tests proc::"
+        run: "cargo test --release --manifest-path tools/fb/Cargo.toml -- word:: wordlib:: engines::tests proc::"
       - name: Word in, Word out
         run: |
           export FB_ROOT="$PWD"
