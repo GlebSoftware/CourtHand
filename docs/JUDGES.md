@@ -84,13 +84,37 @@ Where a court's certificate names the basis of its word limit, `courts/<court>/j
 - with `word_limit_order_date` in the frontmatter, the certificate cites the order;
 - without it, a limit under the local rule's keeps the local rule's form (a count under the lower limit meets both) and the build notes it; a limit over the local rule's stops the build until the date is given.
 
+## Weekly sync
+
+`.github/workflows/judges-sync.yml` runs every Monday at 09:19 UTC and on demand (Actions tab, "judges-sync", "Run
+workflow"). On a fresh checkout of `master` it builds `fb`, runs `fb judges sync <alias>` for every court in
+`data/judge-sources.json` (read from the file), and, if any profile changed, runs the same judge-layer gates as the
+upstream sync (`bash .github/scripts/upstream-sync.sh --gates`: the `fb` build, `cargo test judges`, and
+`fb judges check` for every court, where exit 0 or 1 passes; docs/UPSTREAM-SYNC.md).
+
+- Nothing changed: the run says so and passes.
+- Profiles changed and the gates passed: the change is committed on the branch `judges-sync` (the workflow's own
+  branch, replaced by each run with a fresh sync of `master`) and a pull request into `master` titled "Judge
+  profiles: weekly sync" is opened, or the open one updated. Its body counts, per court, the profiles changed and new,
+  the facts added and removed, and the facts that were `verified: true` and are not any more, and names each of those
+  (`.github/scripts/judges-diff.py`).
+- The workflow never pushes to `master`. A person reads each changed fact in the judge's order (`just judges show
+  <alias> <slug>`) and merges: a merged profile changes every filing built with `--judge`.
+- A court whose sync failed (its feed did not answer, say) is named in the summary and fails the run; the other
+  courts' changes are still proposed. A failed gate fails the run before anything is pushed.
+
+It pushes and opens the pull request with the run's own token. GitHub lets that token open pull requests only when
+Settings, Actions, General, Workflow permissions, "Allow GitHub Actions to create and approve pull requests" is on;
+when it is off, the branch is pushed, the summary names that setting, and the run fails. A pull request opened with
+that token does not start the repository's pull request checks; close and reopen it to run them.
+
 ## Limits
 
 - The reader models type sizes, word and page limits and the certificate of compliance. Other formatting an order may require (the line spacing of footnotes, margins, a notice in bold, words in the caption) is not modeled: it shows only in the quoted sentences and the checklist.
 - A body size or a face other than the court layout's is a `CONFLICT`, not a change: line pitch, pleading lines and headings all hang on the body's size, so that judge needs a reviewed layout of their own. `just judges check <alias>` lists them.
 - Only what a feed's fields state is read. A judge with no profile facts ("the feed states no type size or length") gets the court's layout unchanged: that is not a finding that the judge has no requirements.
 - `verified` proves the sentence is in a court-hosted document, not that the reader took its context right: a fact applied to a filing rests on one sentence, so `show` it and read it in the order.
-- A profile is as current as its last `sync`. `sync` again before a filing; a requirement the judge changed since shows up as a fact that no longer verifies.
+- A profile is as current as its last `sync` (the weekly sync proposes changes; they reach `master` only when a person merges them). `sync` again before a filing; a requirement the judge changed since shows up as a fact that no longer verifies.
 - Page limits are notes, not checks.
 - The checklist (hearing days, proposed orders by email, chambers copies, sealing) is for a person to read: the render enforces none of it.
 - These profiles are not legal advice. Read the judge's order before you file.
