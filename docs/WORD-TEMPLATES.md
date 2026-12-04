@@ -10,8 +10,14 @@ standing order the repo records. Built by `fb word library`, never by hand, and 
 
 The court's own Word output (`fb render --engine docx`, the same path `fb word format` takes) for a filing whose
 every party's words are a `[placeholder]`, saved as a Word template: the main part's content type is
-`wordprocessingml.template.main+xml`, and the document properties name the court, the doc type and the judge. Double
-clicking it in Word opens a new document from it.
+`wordprocessingml.template.main+xml`, and the document properties name the court, the doc type and the judge (title
+and subject), with "CourtHand; court template" as keywords and Gleb Alikhver as author (`dc:creator` and
+`cp:lastModifiedBy`, written by `to_dotx` in tools/fb/src/wordlib.rs). Double clicking it in Word opens a new document
+from it.
+
+A document made from a template takes its author from the Word user's own name; the template file itself names Gleb
+Alikhver as its author (checked in Word on 2026-12-04). Only `fb word template` and `fb word library` write these
+properties: a filing formatted with `fb word format` never goes through `to_dotx` and does not carry his name.
 
 So it carries the court's page size, margins, face and size, line spacing and pleading line numbers, the caption, the
 signature block and the certificates, and the Word styles (Heading 1 to 3, block quotation, footnotes) the court's

@@ -22,6 +22,11 @@ use std::process::{Command, ExitCode};
 
 pub const COPYRIGHT: &str = "Gleb Alikhver | Alikhver.com";
 
+/// The author a template's document properties name (`dc:creator`, `cp:lastModifiedBy`). Only `to_dotx` writes it,
+/// so only `fb word template` and `fb word library` carry it; `fb word format` never calls `to_dotx`, and a document
+/// a person makes from a template takes its author from that person's Word.
+pub const TEMPLATE_AUTHOR: &str = "Gleb Alikhver";
+
 const TEMPLATE_CT: &str =
     "application/vnd.openxmlformats-officedocument.wordprocessingml.template.main+xml";
 const DOCUMENT_CT: &str =
@@ -463,12 +468,13 @@ fn xml_escape(s: &str) -> String {
 fn core_xml(title: &str, subject: &str) -> String {
     format!(
         r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>{}</dc:title><dc:subject>{}</dc:subject><dc:creator>CourtHand</dc:creator><cp:keywords>CourtHand; court template</cp:keywords><dc:description>{}</dc:description></cp:coreProperties>"#,
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>{}</dc:title><dc:subject>{}</dc:subject><dc:creator>{author}</dc:creator><cp:lastModifiedBy>{author}</cp:lastModifiedBy><cp:keywords>CourtHand; court template</cp:keywords><dc:description>{}</dc:description></cp:coreProperties>"#,
         xml_escape(title),
         xml_escape(subject),
         xml_escape(&format!(
             "Replace every [bracketed] placeholder. Check the court's current rules and the judge's orders before you file. {COPYRIGHT}"
         )),
+        author = xml_escape(TEMPLATE_AUTHOR),
     )
 }
 
@@ -1187,6 +1193,20 @@ mod tests {
     fn no_cite_without_one_in_the_body() {
         let m = json!({"authorities": {"x": {"kind": "case"}}});
         assert_eq!(toa_key(&m, "No cites."), None);
+    }
+
+    #[test]
+    fn a_template_names_its_author() {
+        let x = core_xml("C.D. Cal. Motion & memorandum", "Judge X");
+        assert!(x.contains("<dc:creator>Gleb Alikhver</dc:creator>"));
+        assert!(x.contains("<cp:lastModifiedBy>Gleb Alikhver</cp:lastModifiedBy>"));
+        assert_eq!(x.matches("<dc:creator>").count(), 1);
+        // title, subject, keywords and description are as before
+        assert!(x.contains("<dc:title>C.D. Cal. Motion &amp; memorandum</dc:title>"));
+        assert!(x.contains("<dc:subject>Judge X</dc:subject>"));
+        assert!(x.contains("<cp:keywords>CourtHand; court template</cp:keywords>"));
+        assert!(x.contains("<dc:description>Replace every [bracketed] placeholder."));
+        assert!(!x.contains("<dc:creator>CourtHand</dc:creator>"));
     }
 
     #[test]
