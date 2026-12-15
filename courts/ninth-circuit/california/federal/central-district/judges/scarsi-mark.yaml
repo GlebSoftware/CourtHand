@@ -19,7 +19,7 @@ facts:
   field: font_formatting
   url: https://apps.cacd.uscourts.gov/JpsApi/judge/honorable-mark-c-scarsi
   verified: true
-  pdf_sha256: 65f225b4e1a472fd25401da22df8637fe5be30ede32cbde491c580aad76f2efb
+  pdf_sha256: a759767807380094de12ebd5deb59ff7c4c8884f54646db61f77dc9837399be3
   matched: court-index
 - id: words.reply
   value: 3000

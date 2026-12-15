@@ -19,21 +19,21 @@ facts:
   field: page_limits_motions
   url: https://www.paed.uscourts.gov/sites/paed/files/documents/procedures/kmcpol.pdf#page=3
   verified: true
-  pdf_sha256: cbe99d44dcf6f1831bb93b44f69ac7d414498e16aa9b8f44956ef358f0d5849d
+  pdf_sha256: 9cfb7061a4705a6c313a8f9f244535ba62cb8fb9c4481bfc5783b42f7857aefd
 - id: pages.reply
   value: 15
   quote: Judge Copeland will permit reply briefs not to exceed fifteen (15) pages.
   field: page_limits_replies
   url: https://www.paed.uscourts.gov/sites/paed/files/documents/procedures/kmcpol.pdf#page=3
   verified: true
-  pdf_sha256: cbe99d44dcf6f1831bb93b44f69ac7d414498e16aa9b8f44956ef358f0d5849d
+  pdf_sha256: 9cfb7061a4705a6c313a8f9f244535ba62cb8fb9c4481bfc5783b42f7857aefd
 - id: body.exact_pt
   value: 12
   quote: Memoranda must not exceed twenty-five (25) pages in length (excluding table of contents and appendices), must be double spaced and must use 12-point font.
   field: page_limits_motions
   url: https://www.paed.uscourts.gov/sites/paed/files/documents/procedures/kmcpol.pdf#page=3
   verified: true
-  pdf_sha256: cbe99d44dcf6f1831bb93b44f69ac7d414498e16aa9b8f44956ef358f0d5849d
+  pdf_sha256: 9cfb7061a4705a6c313a8f9f244535ba62cb8fb9c4481bfc5783b42f7857aefd
 checklist:
 - topic: Oral argument
   field: oral_argument_default
@@ -46,7 +46,7 @@ checklist:
 - topic: Filing under seal
   field: under_seal_requirements
   url: https://www.paed.uscourts.gov/sites/paed/files/documents/procedures/kmcpol.pdf#page=1
-  text: Judge Copeland will approve confidentiality or sealing orders consistent with applicable legal standards. See, In re Avandia Mktg., Sales Practices & Prods. Litig., 924 F.3d 662 (3d Cir. 2019).
+  unverified_sentences: 3
 - topic: Continuances
   field: continuances_calendar_conflicts
   url: https://www.paed.uscourts.gov/sites/paed/files/documents/procedures/kmcpol.pdf#page=2

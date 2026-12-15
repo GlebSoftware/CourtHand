@@ -17,7 +17,7 @@ checklist:
 - topic: Motion hearing days
   field: motion_hearing_days
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/Scheduling-Notes-Standing-Order-last-rev.-2020-07-20.pdf
-  text: Civil motion calendar is conducted on Wednesdays at 2:30 p.m. Parties need not reserve a hearing date for civil motions; however, parties must check the legal newspapers or the Court's website at www.cand.uscourts.gov for unavailable dates.
+  unverified_sentences: 2
 - topic: Proposed orders
   field: proposed_orders
   url: https://cand.uscourts.gov/sites/default/files/local-rules/CAND_Civil_Local_Rules_05-26.pdf#page=24
@@ -25,4 +25,4 @@ checklist:
 - topic: Discovery disputes
   field: discovery_referral
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/Scheduling-Notes-Standing-Order-last-rev.-2020-07-20.pdf
-  text: Discovery disputes will be referred to a Magistrate Judge. After the parties have met and conferred, the parties shall prepare a joint letter of not more than eight (8) pages explaining the dispute. Up to twelve (12) pages of attachments may be added.
+  unverified_sentences: 3

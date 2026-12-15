@@ -19,7 +19,7 @@ facts:
   field: font_formatting
   url: https://apps.cacd.uscourts.gov/JpsApi/judge/honorable-otis-d-wright-ii
   verified: true
-  pdf_sha256: 9b8fbf9c95aa3f8553d0e79d1233dd4afb402e987c8761a53ee383dcffd96a46
+  pdf_sha256: 7231d5871c70ba9e0a940a193ca967e6db2a7014ced89eb620652dd180197b9c
   matched: court-index
 - id: body.face
   value: Times New Roman
@@ -27,7 +27,7 @@ facts:
   field: font_formatting
   url: https://apps.cacd.uscourts.gov/JpsApi/judge/honorable-otis-d-wright-ii
   verified: true
-  pdf_sha256: 9b8fbf9c95aa3f8553d0e79d1233dd4afb402e987c8761a53ee383dcffd96a46
+  pdf_sha256: 7231d5871c70ba9e0a940a193ca967e6db2a7014ced89eb620652dd180197b9c
   matched: court-index
 - id: footnote.exact_pt
   value: 12
@@ -35,7 +35,7 @@ facts:
   field: font_formatting
   url: https://apps.cacd.uscourts.gov/JpsApi/judge/honorable-otis-d-wright-ii
   verified: true
-  pdf_sha256: 9b8fbf9c95aa3f8553d0e79d1233dd4afb402e987c8761a53ee383dcffd96a46
+  pdf_sha256: 7231d5871c70ba9e0a940a193ca967e6db2a7014ced89eb620652dd180197b9c
   matched: court-index
 - id: words.memorandum
   value: 7000
@@ -43,7 +43,7 @@ facts:
   field: page_limits_motions
   url: https://apps.cacd.uscourts.gov/JpsApi/judge/honorable-otis-d-wright-ii
   verified: true
-  pdf_sha256: 9b8fbf9c95aa3f8553d0e79d1233dd4afb402e987c8761a53ee383dcffd96a46
+  pdf_sha256: 7231d5871c70ba9e0a940a193ca967e6db2a7014ced89eb620652dd180197b9c
   matched: court-index
 - id: words.reply
   value: 3300

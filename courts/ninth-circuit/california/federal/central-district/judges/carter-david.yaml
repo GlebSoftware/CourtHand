@@ -19,7 +19,7 @@ facts:
   field: font_formatting
   url: https://apps.cacd.uscourts.gov/JpsApi/judge/honorable-david-o-carter
   verified: true
-  pdf_sha256: 62527c2bf8607fe1a58135eaeb799519d036d9844d154ead90ed1179604b8c03
+  pdf_sha256: 1dea249bea5a01bd6e10518bef4e3093523222c71415ca045bb105c5437b7681
   matched: court-index
 - id: footnote.same_as_body
   value: true
@@ -27,7 +27,7 @@ facts:
   field: font_formatting
   url: https://apps.cacd.uscourts.gov/JpsApi/judge/honorable-david-o-carter
   verified: true
-  pdf_sha256: 62527c2bf8607fe1a58135eaeb799519d036d9844d154ead90ed1179604b8c03
+  pdf_sha256: 1dea249bea5a01bd6e10518bef4e3093523222c71415ca045bb105c5437b7681
   matched: court-index
 - id: pages.memorandum
   value: 25
@@ -35,7 +35,7 @@ facts:
   field: page_limits_motions
   url: https://apps.cacd.uscourts.gov/JpsApi/judge/honorable-david-o-carter
   verified: true
-  pdf_sha256: 62527c2bf8607fe1a58135eaeb799519d036d9844d154ead90ed1179604b8c03
+  pdf_sha256: 1dea249bea5a01bd6e10518bef4e3093523222c71415ca045bb105c5437b7681
   matched: court-index
 - id: pages.reply
   value: 10
@@ -43,7 +43,7 @@ facts:
   field: page_limits_replies
   url: https://apps.cacd.uscourts.gov/JpsApi/judge/honorable-david-o-carter
   verified: true
-  pdf_sha256: 62527c2bf8607fe1a58135eaeb799519d036d9844d154ead90ed1179604b8c03
+  pdf_sha256: 1dea249bea5a01bd6e10518bef4e3093523222c71415ca045bb105c5437b7681
   matched: court-index
 checklist:
 - topic: Motion hearing days
