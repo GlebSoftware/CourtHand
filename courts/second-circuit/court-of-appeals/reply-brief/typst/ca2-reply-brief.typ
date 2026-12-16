@@ -284,7 +284,7 @@
 })
 
 /// The docket number at docket-size, condensed to the text width when it is wider (a long number with its suffix,
-/// "25-3142-cr", is about 510 pt): its height, which the rule governs, never shrinks.
+/// a two-letter suffix, is wider than the text): its height, which the rule governs, never shrinks.
 #let docket-line(n, weight) = layout(sz => {
   let t = text(size: docket-size, weight: weight, ..edges(pitch-docket), n)
   let w = measure(t).width
