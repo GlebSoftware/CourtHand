@@ -1,3 +1,3 @@
 PASS
-3057f5565a60e2caf77b65a01db6838cf608434784da754747a12ec91934f498  usage/OUTPUT-opening-brief.latex.pdf
-6673ff71c3baeb6741e1afd94c74ef6fbe5de5f6c630bf66d662abaf396fef12  usage/OUTPUT-opening-brief.typst.pdf
+88ab9d3a43cd96b338ec80ac6ce43c49de887630a0ae36f5b60a5f489ebad1ee  usage/OUTPUT-opening-brief.latex.pdf
+406a0ec12369c45509e37b4984ffd2e4e015059c9bf1731799891cecd2ac04ff  usage/OUTPUT-opening-brief.typst.pdf

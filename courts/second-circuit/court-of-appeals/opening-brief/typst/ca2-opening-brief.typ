@@ -19,7 +19,7 @@
 // below the one and above the other (Word's exact line spacing; LaTeX \pdfeachlineheight).
 #let pitch-double = 31.4pt                 // CA2-CONV-001: double spacing, about 2.24 x type size
 #let pitch-single = 20pt                   // headings, quotations, footnotes, TOC/TOA, cover, certificates: single-spaced
-#let pitch-docket = 80pt                   // the cover's one-inch docket number
+#let pitch-docket = 120pt                  // the cover's docket line box (0.8 of it above the baseline holds the 110 pt figures)
 #let heading-size = 16pt                   // section headings, a little larger than the body (whole points: Word has no others)
 #let single-leading = 0pt                  // the line boxes carry the spacing: no leading between them
 #let toc-page-col = 36pt                   // TOC: the page numbers keep the last 36 pt of the line to themselves
@@ -29,7 +29,7 @@
 #let toc-depth = 4
 #let passim-threshold = 7                  // authority cited on this many pages or more: "passim"
 #let word-limit = 14000                    // CA2-LEN-001: Local Rule 32.1(a), principal brief.
-#let docket-size = 72pt                    // CA2-COVER-001: Local Rule 32.1(a)(1), docket number "in type at least one inch high" (72 pt = 1 in).
+#let docket-size = 110pt                   // CA2-COVER-002: Local Rule 32.1(a)(1), docket number "in type at least one inch high", read as the printed figures: Times New Roman (and Liberation Serif) figures are about 0.66 em tall, so 110 pt prints them about 1.0 in tall (72 pt type printed them about 0.66 in). Checked on the PDF by CA2-COVER-002 (tools/check/lib.sh chk_docket_height).
 #let court-name = ("IN THE UNITED STATES COURT OF APPEALS", "FOR THE SECOND CIRCUIT")
 #let caption-separator = [-v-]             // CA2-CONV-002: the Second Circuit caption separator.
 
@@ -291,13 +291,21 @@
 }
 #let short-rule = align(center, line(length: 2in, stroke: 0.7pt))
 
+/// The docket number at docket-size, condensed to the text width when it is wider (a long number with its suffix,
+/// a two-letter suffix, is wider than the text): its height, which the rule governs, never shrinks.
+#let docket-line(n, weight) = layout(sz => {
+  let t = text(size: docket-size, weight: weight, ..edges(pitch-docket), n)
+  let w = measure(t).width
+  if w <= sz.width { t } else { scale(x: sz.width / w * 100%, reflow: true, t) }
+})
+
 #let cover-body(meta, gap) = {
   set text(..edges(pitch-single))
   set par(first-line-indent: 0pt, leading: single-leading, spacing: 0.35em, justify: false)
   set align(center)
   v(gap * 0.6)
   // FRAP 32(a)(2)(A): the number of the case, centered at the top; Local Rule 32.1(a)(1): one inch high.
-  text(size: docket-size, weight: "bold", ..edges(pitch-docket), need(meta, "case_number"))
+  docket-line(need(meta, "case_number"), "bold")
   v(gap)
   double-rule
   v(gap)

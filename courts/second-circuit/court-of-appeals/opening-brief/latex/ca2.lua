@@ -274,9 +274,9 @@ local function cover(m)
   local gap = "\\briefgap{14}"
   local gap3 = "\\briefgap{4.2}"
   add("\\thispagestyle{empty}\\begingroup" .. COVER .. "\\centering\\parskip=4.9bp\\relax")
-  -- Local Rule 32.1(a)(1): docket number "in type at least one inch high" (72 pt = 1 in).
+  -- Local Rule 32.1(a)(1): docket number "in type at least one inch high": 110 bp, figures about 1 in tall.
   local weight = DOC == "reply" and "" or "\\bfseries"
-  add("{\\briefdocketsize" .. weight .. " " .. tex(need(m, "case_number")) .. "\\par}")
+  add("{\\briefdocketsize" .. weight .. "\\briefdocket{" .. tex(need(m, "case_number")) .. "}\\par}")
   add(gap)
   if DOC == "opening" then
     add("\\briefdouble" .. gap)

@@ -31,7 +31,8 @@ local HALF_W = 4680    -- the middle of the text
 local SINGLE = 400     -- single-spaced material: 20 pt line boxes (typst pitch-single)
 local DOUBLE = 628     -- body text (reference.docx Body Text): 31.4 pt (typst pitch-double, CA2-CONV-001)
 local HEAD_SZ = DOC == "reply" and 28 or 32   -- section headings: 16 pt, the reply 14 pt (half points; typst)
-local DOCKET = 1600    -- the cover's one-inch docket number: an 80 pt line box (typst pitch-docket)
+local DOCKET = 2400    -- the cover's docket number: a 120 pt line box (typst pitch-docket)
+local DOCKET_SZ = 220   -- 110 pt (half points; typst docket-size): figures about 1 in tall (CA2-COVER-002)
 local NEEDLE_MAX = 60  -- a needle is a prefix of the text (letters and digits only)
 local TYPEFACE = DOC == "reply" and "Liberation Serif" or "Times New Roman"   -- the typst template's font
 
@@ -411,12 +412,41 @@ local function lines_of(g, phone, phone_italic)
   return ls
 end
 
+-- Advance widths (1/1000 em) of Times Bold and Times Roman (Adobe AFM; Times New Roman and Liberation Serif share
+-- them): the docket number's width, to condense it to the text width as typst docket-line does (Word cannot measure).
+local TIMES_W = {
+  bold = { ["0"] = 500, ["-"] = 333, ["("] = 333, [")"] = 333, [" "] = 250, a = 500, b = 556, c = 444, d = 556,
+    e = 444, f = 333, g = 500, h = 556, i = 278, j = 333, k = 556, l = 278, m = 833, n = 556, o = 500, p = 556, q = 556,
+    r = 444, s = 389, t = 333, u = 556, v = 500, w = 722, x = 500, y = 500, z = 444, A = 722, B = 667, C = 722,
+    D = 722, E = 667, F = 611, G = 778, H = 778, I = 389, J = 500, K = 778, L = 667, M = 944, N = 722, O = 778,
+    P = 611, Q = 778, R = 722, S = 556, T = 667, U = 722, V = 722, W = 1000, X = 722, Y = 722, Z = 667 },
+  roman = { ["0"] = 500, ["-"] = 333, ["("] = 333, [")"] = 333, [" "] = 250, a = 444, b = 500, c = 444, d = 500,
+    e = 444, f = 333, g = 500, h = 500, i = 278, j = 278, k = 500, l = 278, m = 778, n = 500, o = 500, p = 500, q = 500,
+    r = 333, s = 389, t = 278, u = 500, v = 500, w = 722, x = 500, y = 500, z = 444, A = 722, B = 667, C = 667,
+    D = 722, E = 611, F = 556, G = 722, H = 722, I = 333, J = 389, K = 722, L = 611, M = 889, N = 722, O = 722,
+    P = 556, Q = 722, R = 667, S = 556, T = 611, U = 722, V = 722, W = 944, X = 722, Y = 722, Z = 611 },
+}
+
+-- The docket number as one run at DOCKET_SZ, condensed (w:w, character scale) to the text width when it is wider.
+local function docket_run(meta)
+  local n = stringify(need_meta(meta, "case_number"))
+  local bold = DOC ~= "reply"
+  local tw = bold and TIMES_W.bold or TIMES_W.roman
+  local em = 0
+  for ch in n:gmatch(".") do em = em + (tw[ch:match("%d") and "0" or ch] or 556) end
+  local width = em / 1000 * DOCKET_SZ * 10   -- twips
+  local p = (bold and "<w:b/><w:bCs/>" or "") .. '<w:sz w:val="' .. DOCKET_SZ .. '"/><w:szCs w:val="' .. DOCKET_SZ .. '"/>'
+  if width > TEXT_W then p = p .. '<w:w w:val="' .. math.floor(TEXT_W / width * 100) .. '"/>' end
+  local t = n:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;")
+  return "<w:r><w:rPr>" .. p .. '</w:rPr><w:t xml:space="preserve">' .. t .. "</w:t></w:r>"
+end
+
 local function cover(meta)
   local sides = need_meta(meta, "caption")
   local counsel = need_meta(meta, "counsel")
   -- The gap between the cover's parts is 14 pt (typst: the largest of 1, 0.8, 0.6 ... em at which the cover fits one
   -- page, which is 1 em for the samples); the parts that do not fit push nothing: the cover is one page.
-  local gap = 280
+  local gap = DOC == "opening" and 280 or 160   -- the answering and reply covers are fuller: typst sets their gaps closer (the 120 pt docket line)
   local small = 84
   -- the cover's line boxes: single spacing; the reply's closer (typst pitch-cover, 17 pt), or its four counsel groups
   -- would push the cover onto a second page
@@ -428,8 +458,7 @@ local function cover(meta)
     add(para({ KEEP, spacing(before or 0, 0), ind(0, nil, 0), jc("center") }, x))
   end
   local rules = DOC ~= "reply"
-  add(para({ KEEP, spacing(0, 0, DOCKET), ind(0, nil, 0), jc("center") },
-    inl(meta.case_number, { b = DOC ~= "reply", sz = 144 })))
+  add(para({ KEEP, spacing(0, 0, DOCKET), ind(0, nil, 0), jc("center") }, docket_run(meta)))
   if DOC == "opening" then
     add(rule("double", gap))
     center(runs("IN THE UNITED STATES COURT OF APPEALS", { b = true }) .. BR .. runs("FOR THE SECOND CIRCUIT", { b = true }), gap)

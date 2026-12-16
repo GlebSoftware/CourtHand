@@ -1,0 +1,131 @@
+# Second Circuit, every doc folder (opening, answering, reply brief). fb check merges this file over
+# data/checks-default.yaml (then the doc folder's eval.yaml); a list replaces the default list, so `checks:` repeats the
+# default checks and adds CA2-COVER-002 (rules.md): Local Rule 32.1(a)(1), the docket number "in type at least one inch
+# high", measured as the printed figures' ink height on page 1 (tools/check/lib.sh chk_docket_height; fb-595.107).
+checks:
+  - id: DEF-CONT-001
+    gate: 0
+    kind: T
+    name: every INPUT block (section, paragraph, quote, list item) appears in the PDF, in order, unaltered
+    method: g0_content
+    expect: "0 blocks missing or altered"
+    fix: {anchor: "set page("}
+  - id: DEF-FORM-001
+    gate: 1
+    kind: M
+    name: every page is US letter, 612 x 792 pt
+    method: page_size
+    expect: "all pages 612 x 792"
+    fix: {anchor: "set page("}
+  - id: DEF-FORM-002
+    gate: 1
+    kind: M
+    name: no body text in the 1 in margins (running headers and footers and pleading line numbers excepted)
+    method: margins_body
+    expect: "body text stays within the configured left, right, top and bottom margins"
+    fix: {anchor: "margin"}
+  - id: DEF-FORM-003
+    gate: 1
+    kind: M
+    name: body text is at least the stated size (12 pt unless the folder's eval.yaml says otherwise)
+    method: body_size
+    expect: "the most common word height is >= the height of the stated size in this font"
+    fix: {anchor: "size"}
+  - id: DEF-FORM-004
+    gate: 1
+    kind: M
+    name: no line of text closer than solid to the line it overlaps, and no words printed over each other
+    method: text_overlap
+    expect: "0 pairs of words whose ems (one type size tall, 0.78 above the baseline) intersect by more than 0.5 pt (single spacing is the least any rule allows)"
+    fix: {anchor: "leading"}
+  - id: DEF-FONT-001
+    gate: 1
+    kind: M
+    name: every font in the PDF is embedded
+    method: fonts_all_embedded
+    expect: "all fonts emb=yes"
+    fix: {anchor: "font"}
+  - id: DEF-FONT-002
+    gate: 1
+    kind: T
+    name: every font is the family the template declares (Times New Roman or its metric twin unless it declares otherwise)
+    method: fonts_embedded
+    expect: "all embedded font names start with a declared family (no fallback)"
+    fix: {anchor: "font-family"}
+  - id: DEF-LEN-001
+    gate: 1
+    kind: M
+    name: the page count is within the court's page limit
+    method: page_limit
+    requires: ".params.page_limit"
+    engines_reason: "no rules.md states a page limit in machine-readable form; set params.page_limit in eval.yaml"
+    expect: "<= params.page_limit pages"
+    fix: {anchor: "set page("}
+  - id: DEF-TOC-001
+    gate: 1
+    kind: M
+    name: a table of contents or authorities, when there is one, never wraps a page reference alone onto a line or sets an entry against the Page(s) rule
+    method: toc_layout
+    expect: "every page reference ends its entry's last line after dot leaders; >= 2 pt clear below the column heading's rule (passes with no table)"
+    fix: {anchor: "outline"}
+  - id: DEF-COVER-001
+    gate: 1
+    kind: T
+    name: the cover is exactly one page (the pages before the first page number), and the first page after it prints the expected number
+    method: cover_pages
+    expect: "params.cover_pages (1) unnumbered pages, then 1, i or C-1 (or the physical page number, the cover counted); a document numbered from page 1 prints 1 there"
+    fix: {anchor: "set page("}
+  # ------------------------------------------------------------------ Gate 2: cover structure (fb-595.78)
+  # Page 1 of each OUTPUT against page 1 of its same-id FILED-EXAMPLE: segment order, alignment, horizontal rules and
+  # a date line (tools/fb/src/check/coverstruct.rs; `fb cover-structure` runs it on any pair). A folder listed in
+  # data/cover-structure-baseline.txt (failing when the check came in) prints REPORTED until its cover is fixed and
+  # its line removed; params.cover_structure (`gate` or `report`) in eval.yaml overrides the list.
+  - id: DEF-COVER-002
+    gate: 2
+    kind: C
+    name: page 1 has the structure of page 1 of the same-id FILED-EXAMPLE (order, alignment, rules, date line)
+    method: cover_structure
+    expect: "no segment out of order or aligned otherwise, the same horizontal rules between the same segments, a date where the exemplar has a date line (passes with no same-id FILED-EXAMPLE)"
+    fix: {anchor: "set page("}
+    # Reported as SKIP by `fb check` (no rule data to test against). DEF-RENDER-001, render succeeds with no typst warnings,
+    # is run by the driver itself (`fb render --deny-warnings`) before any of the above.
+  # ------------------------------------------------------------------ Gate 4: cross-engine (fb-595.54)
+  # The latex and docx renders of a sample against its typst render (the reference): docs/EVAL-LOOP.md,
+  # "Cross-engine gate". params.cross_engine decides whether a difference fails (gate) or is REPORTED.
+  - id: XENG-001
+    gate: 4
+    kind: T
+    name: same page count as the typst render
+    method: cross_engine_pages
+    engines: [latex, docx]
+    engines_reason: "typst is the reference the other engines are compared with"
+    expect: "page count equal to OUTPUT-<id>.typst.pdf"
+    fix: {anchor: "par("}
+  - id: XENG-002
+    gate: 4
+    kind: T
+    name: every page starts and ends on the same word as the typst render
+    method: cross_engine_ends
+    engines: [latex, docx]
+    engines_reason: "typst is the reference the other engines are compared with"
+    expect: "0 pages with another first or last word"
+    fix: {anchor: "par("}
+  - id: XENG-003
+    gate: 4
+    kind: T
+    name: every typst line breaks after the same word in this engine
+    method: cross_engine_breaks
+    engines: [latex, docx]
+    engines_reason: "typst is the reference the other engines are compared with"
+    expect: "100% of typst lines broken after the same word (no break-word tolerance)"
+    fix: {anchor: "par("}
+  - id: CA2-COVER-002
+    gate: 1
+    kind: M
+    name: the docket number on the cover prints at least one inch tall (L.R. 32.1(a)(1)), measured as ink
+    method: docket_height
+    args:
+      - "1.0"
+    expect: page 1 tallest word (the docket number) >= 1.0 in of ink
+    fix:
+      anchor: docket

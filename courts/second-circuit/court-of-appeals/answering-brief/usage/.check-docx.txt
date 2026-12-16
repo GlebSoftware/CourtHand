@@ -1,4 +1,4 @@
 PASS
-7fdc1397c29377613f7a8e0b9467607ea5ed3b4d953da7cdc091989a864e6258  usage/OUTPUT-answering-brief.docx
-856160c36d1aad1c1de2c423e16880f8ac3fea090a815e335d6c34360b8a817c  usage/OUTPUT-answering-brief.docx.pdf
-0bbc0a0c175b2ea31b08e6ad44ae8ebd76c5f35d95ebe4e311142024ba8f8626  usage/OUTPUT-answering-brief.typst.pdf
+3d5d7a184aff6d89ce917d73864fc94f64106fbbf193c10c2e69b08336bb0f72  usage/OUTPUT-answering-brief.docx
+cce34032cb87739652b09e08c719cd1648c3c26f14d548617b8986180270e58d  usage/OUTPUT-answering-brief.docx.pdf
+a9e1c29df3803f41c4be386f0b6374b54f93d2d8f41e5c4a1d31c30060eeac9d  usage/OUTPUT-answering-brief.typst.pdf
