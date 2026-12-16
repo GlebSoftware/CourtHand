@@ -1,2 +1,2 @@
 PASS
-6673ff71c3baeb6741e1afd94c74ef6fbe5de5f6c630bf66d662abaf396fef12  usage/OUTPUT-opening-brief.typst.pdf
+406a0ec12369c45509e37b4984ffd2e4e015059c9bf1731799891cecd2ac04ff  usage/OUTPUT-opening-brief.typst.pdf

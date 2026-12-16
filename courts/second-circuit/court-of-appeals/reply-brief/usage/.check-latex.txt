@@ -1,3 +1,3 @@
 PASS
-a2c0ae9cdaae4d5aff96d99a8f333c976c26d9106e3119ed82ba6d7c13b9da15  usage/OUTPUT-reply-brief.latex.pdf
-c15316d9c5252485ac67cd2d11cbea4fec2f8bc3a4a0c32d84808f6520622b87  usage/OUTPUT-reply-brief.typst.pdf
+43d9ed9d47558b337b6853d3e7eeed8274cd009cab916f2e1cfd4a73cbd1b3f9  usage/OUTPUT-reply-brief.latex.pdf
+11c3308de915b8f5de13581431b22b5d8b2d5ed9501519a49545472c95d3a6a1  usage/OUTPUT-reply-brief.typst.pdf

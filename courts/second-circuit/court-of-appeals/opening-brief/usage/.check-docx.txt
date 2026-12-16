@@ -1,4 +1,4 @@
 PASS
-f55633b78160e58a335807b4e979cd84923f40ee45be6f913d5d231ccabab68a  usage/OUTPUT-opening-brief.docx
-1fabcb00570ee6871aa405651570779205f6654ae5bf29df91ebd04bf52d1938  usage/OUTPUT-opening-brief.docx.pdf
-6673ff71c3baeb6741e1afd94c74ef6fbe5de5f6c630bf66d662abaf396fef12  usage/OUTPUT-opening-brief.typst.pdf
+5bdce1d52d6566f83562b16040c37a4dc28f74d76b0bfdbf2b497c7f8e0178e5  usage/OUTPUT-opening-brief.docx
+54413d4a50a3ce45f1515f1183e6f1b0513393c41d57f0adffe3dd8f9b8c4658  usage/OUTPUT-opening-brief.docx.pdf
+406a0ec12369c45509e37b4984ffd2e4e015059c9bf1731799891cecd2ac04ff  usage/OUTPUT-opening-brief.typst.pdf
