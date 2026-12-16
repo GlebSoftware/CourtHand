@@ -213,3 +213,63 @@ pub const MUTANTS: &[Mutant] = &[
         expr: r#"s/r:id="rIdFtrPage"/r:id="rIdFtrUndeclared"/g"#,
     },
 ];
+
+/// A mutant of a court whose doc folders run the default checks (data/checks-default.yaml merged with the court's and
+/// the doc folder's eval.yaml; no court checks.yaml): `doc` names the doc folder it breaks, `template` that folder's
+/// typst (or, for a latex mutant, latex) template, and its sample is the folder's own INPUT-<doc>.md.
+pub struct DocMutant {
+    /// the court folder, relative to the repo root
+    pub court: &'static str,
+    pub doc: &'static str,
+    pub template: &'static str,
+    pub m: Mutant,
+}
+
+/// CA2-COVER-002 (L.R. 32.1(a)(1), fb-595.107): back at 72 pt type the docket figures print about 0.69 in tall,
+/// which the ink-height check must fail, in each doc folder and in the latex engine.
+pub const DOC_MUTANTS: &[DocMutant] = &[
+    DocMutant {
+        court: "courts/second-circuit/court-of-appeals",
+        doc: "opening-brief",
+        template: "ca2-opening-brief.typ",
+        m: Mutant {
+            name: r"opening-docket-72pt",
+            want: r"CA2-COVER-002",
+            kind: Kind::Layout,
+            expr: r"s/^#let docket-size = 110pt/#let docket-size = 72pt/",
+        },
+    },
+    DocMutant {
+        court: "courts/second-circuit/court-of-appeals",
+        doc: "answering-brief",
+        template: "ca2-answering-brief.typ",
+        m: Mutant {
+            name: r"answering-docket-72pt",
+            want: r"CA2-COVER-002",
+            kind: Kind::Layout,
+            expr: r"s/^#let docket-size = 110pt/#let docket-size = 72pt/",
+        },
+    },
+    DocMutant {
+        court: "courts/second-circuit/court-of-appeals",
+        doc: "reply-brief",
+        template: "ca2-reply-brief.typ",
+        m: Mutant {
+            name: r"reply-docket-72pt",
+            want: r"CA2-COVER-002",
+            kind: Kind::Layout,
+            expr: r"s/^#let docket-size = 110pt/#let docket-size = 72pt/",
+        },
+    },
+    DocMutant {
+        court: "courts/second-circuit/court-of-appeals",
+        doc: "opening-brief",
+        template: "template.tex",
+        m: Mutant {
+            name: r"opening-latex-docket-72pt",
+            want: r"CA2-COVER-002",
+            kind: Kind::Latex,
+            expr: r"s/\\xe@lines{110}{120}/\\xe@lines{72}{80}/",
+        },
+    },
+];

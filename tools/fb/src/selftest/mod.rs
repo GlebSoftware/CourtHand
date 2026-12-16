@@ -23,7 +23,7 @@ const LATEX_TEMPLATE: &str = "template.tex";
 
 mod docx;
 pub(crate) mod mutants;
-use mutants::{Kind, Mutant, MUTANTS};
+use mutants::{DocMutant, Kind, Mutant, DOC_MUTANTS, MUTANTS};
 
 /// Which of the wanted requirement ids did not FAIL in the checker output.
 fn missed<'a>(out: &str, want: &'a str) -> Vec<&'a str> {
@@ -278,6 +278,97 @@ fn build_verdict(m: &Mutant, built: Result<(), String>) -> (String, bool) {
     }
 }
 
+/// One mutant of a default-checks court (mutants::DOC_MUTANTS): the scratch copy is the court folder's own files
+/// (court.json, eval.yaml, rules.md) with the one doc folder inside, so `fb check` merges the same eval.yaml files as
+/// on the real folder; the doc folder sits as deep below the repo root as the real one.
+fn doc_mutant(
+    exe: &Path,
+    root: &Path,
+    court: &Path,
+    scratch: &Path,
+    dm: &DocMutant,
+) -> Res<(String, bool)> {
+    let m = &dm.m;
+    let d = scratch.join(m.name);
+    if d.exists() {
+        std::fs::remove_dir_all(&d)
+            .map_err(|e| fail(2, format!("fb selftest: {}: {e}", d.display())))?;
+    }
+    std::fs::create_dir_all(&d)
+        .map_err(|e| fail(2, format!("fb selftest: {}: {e}", d.display())))?;
+    let from: Vec<PathBuf> = ["court.json", "eval.yaml", "rules.md", dm.doc]
+        .iter()
+        .map(|f| court.join(f))
+        .filter(|p| p.exists())
+        .collect();
+    copy_into(&from, &d)?;
+    let doc = d.join(dm.doc);
+    let engine = match m.kind {
+        Kind::Latex => "latex",
+        _ => "typst",
+    };
+    let rel = Path::new(if engine == "typst" { "typst" } else { "latex" }).join(dm.template);
+    let orig = court.join(dm.doc).join(&rel);
+    let changed = sed(m.expr, &orig)?;
+    if changed == std::fs::read(&orig).unwrap_or_default() {
+        return Ok((
+            format!("MUTANT {}: the sed expression changed nothing", m.name),
+            false,
+        ));
+    }
+    std::fs::write(doc.join(&rel), changed).map_err(|e| fail(2, format!("fb selftest: {e}")))?;
+    let sample = format!("usage/INPUT-{}.md", dm.doc);
+    let out = format!("usage/OUTPUT-{}.{engine}.pdf", dm.doc);
+    let o = capture(
+        Command::new(exe)
+            .current_dir(root)
+            .env("FB_ROOT", root)
+            .args(["render", "--engine", engine, "--deny-warnings"])
+            .arg(&doc)
+            .arg(&sample)
+            .arg(doc.join(&out)),
+    )?;
+    if !o.status.success() {
+        let log = String::from_utf8_lossy(&o.stderr);
+        let head: Vec<&str> = log.lines().take(3).collect();
+        return Ok((
+            format!("MUTANT {}: render failed: {}", m.name, head.join("\n")),
+            false,
+        ));
+    }
+    // a mutant is meant to fail the checker, so its exit status is ignored
+    let o = capture(
+        Command::new(exe)
+            .current_dir(root)
+            .env("FB_ROOT", root)
+            .arg("check")
+            .arg(&doc)
+            .args(["--engine", engine, "--no-render", "--only", dm.doc]),
+    )?;
+    let text = format!(
+        "{}{}",
+        String::from_utf8_lossy(&o.stdout),
+        String::from_utf8_lossy(&o.stderr)
+    );
+    Ok(verdict(m, &text))
+}
+
+/// The DOC_MUTANTS of the court at `rel` (its path below the repo root).
+fn doc_mutants_of(rel: &str) -> Vec<&'static DocMutant> {
+    DOC_MUTANTS.iter().filter(|dm| dm.court == rel).collect()
+}
+
+fn report(fails: usize) -> ExitCode {
+    println!();
+    if fails == 0 {
+        println!("SELFTEST OK: every mutant was caught");
+        ExitCode::SUCCESS
+    } else {
+        println!("SELFTEST FAILED: {fails} mutants were not caught (or did not build)");
+        ExitCode::from(1)
+    }
+}
+
 pub fn main(args: &[String]) -> Res<ExitCode> {
     let [dir] = args else {
         return Err(fail(2, "usage: fb selftest <court-dir>"));
@@ -298,6 +389,32 @@ pub fn main(args: &[String]) -> Res<ExitCode> {
     let scratch = scratch_dir(&root, &court, &alias);
     std::fs::create_dir_all(&scratch)
         .map_err(|e| fail(2, format!("fb selftest: {}: {e}", scratch.display())))?;
+    let exe = std::env::current_exe().map_err(|e| fail(2, format!("fb selftest: {e}")))?;
+    if !court.join("checks.yaml").is_file() {
+        // a default-checks court: its mutants are data in mutants::DOC_MUTANTS
+        let canon = std::fs::canonicalize(&root).unwrap_or_else(|_| root.clone());
+        let rel = court
+            .strip_prefix(&canon)
+            .map(|r| r.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        let ms = doc_mutants_of(&rel);
+        if ms.is_empty() {
+            return Err(fail(
+                2,
+                format!(
+                    "fb selftest: {}: no checks.yaml and no DOC_MUTANTS entry",
+                    court.display()
+                ),
+            ));
+        }
+        let mut fails = 0;
+        for dm in ms {
+            let (line, ok) = doc_mutant(&exe, &root, &court, &scratch, dm)?;
+            println!("{line}");
+            fails += usize::from(!ok);
+        }
+        return Ok(report(fails));
+    }
     let checks: serde_yaml::Value = std::fs::read_to_string(court.join("checks.yaml"))
         .ok()
         .and_then(|t| serde_yaml::from_str(&t).ok())
@@ -308,7 +425,7 @@ pub fn main(args: &[String]) -> Res<ExitCode> {
             )
         })?;
     let run = Run {
-        exe: std::env::current_exe().map_err(|e| fail(2, format!("fb selftest: {e}")))?,
+        exe,
         root: &root,
         court: &court,
         scratch: &scratch,
@@ -321,14 +438,7 @@ pub fn main(args: &[String]) -> Res<ExitCode> {
         println!("{line}");
         fails += usize::from(!ok);
     }
-    println!();
-    if fails == 0 {
-        println!("SELFTEST OK: every mutant was caught");
-        Ok(ExitCode::SUCCESS)
-    } else {
-        println!("SELFTEST FAILED: {fails} mutants were not caught (or did not build)");
-        Ok(ExitCode::from(1))
-    }
+    Ok(report(fails))
 }
 
 #[cfg(test)]
@@ -386,6 +496,20 @@ mod tests {
         assert!(build_verdict(&b, Err("x\nfb render: stock pdflatex check: y".into())).1);
         assert!(!build_verdict(&b, Err("fb render: pdflatex failed".into())).1);
         assert!(!build_verdict(&b, Ok(())).1);
+    }
+
+    #[test]
+    fn ca2_docket_mutants_cover_every_doc_folder_and_latex() {
+        let ms = doc_mutants_of("courts/second-circuit/court-of-appeals");
+        assert_eq!(ms.len(), 4);
+        assert!(ms.iter().all(|dm| dm.m.want == "CA2-COVER-002"));
+        for doc in ["opening-brief", "answering-brief", "reply-brief"] {
+            assert!(ms
+                .iter()
+                .any(|dm| dm.doc == doc && dm.m.kind == Kind::Layout));
+        }
+        assert!(ms.iter().any(|dm| dm.m.kind == Kind::Latex));
+        assert!(doc_mutants_of("courts/nowhere").is_empty());
     }
 
     #[test]
