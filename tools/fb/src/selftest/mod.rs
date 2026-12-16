@@ -281,13 +281,21 @@ fn build_verdict(m: &Mutant, built: Result<(), String>) -> (String, bool) {
 /// One mutant of a default-checks court (mutants::DOC_MUTANTS): the scratch copy is the court folder's own files
 /// (court.json, eval.yaml, rules.md) with the one doc folder inside, so `fb check` merges the same eval.yaml files as
 /// on the real folder; the doc folder sits as deep below the repo root as the real one.
-fn doc_mutant(exe: &Path, root: &Path, court: &Path, scratch: &Path, dm: &DocMutant) -> Res<(String, bool)> {
+fn doc_mutant(
+    exe: &Path,
+    root: &Path,
+    court: &Path,
+    scratch: &Path,
+    dm: &DocMutant,
+) -> Res<(String, bool)> {
     let m = &dm.m;
     let d = scratch.join(m.name);
     if d.exists() {
-        std::fs::remove_dir_all(&d).map_err(|e| fail(2, format!("fb selftest: {}: {e}", d.display())))?;
+        std::fs::remove_dir_all(&d)
+            .map_err(|e| fail(2, format!("fb selftest: {}: {e}", d.display())))?;
     }
-    std::fs::create_dir_all(&d).map_err(|e| fail(2, format!("fb selftest: {}: {e}", d.display())))?;
+    std::fs::create_dir_all(&d)
+        .map_err(|e| fail(2, format!("fb selftest: {}: {e}", d.display())))?;
     let from: Vec<PathBuf> = ["court.json", "eval.yaml", "rules.md", dm.doc]
         .iter()
         .map(|f| court.join(f))
@@ -303,7 +311,10 @@ fn doc_mutant(exe: &Path, root: &Path, court: &Path, scratch: &Path, dm: &DocMut
     let orig = court.join(dm.doc).join(&rel);
     let changed = sed(m.expr, &orig)?;
     if changed == std::fs::read(&orig).unwrap_or_default() {
-        return Ok((format!("MUTANT {}: the sed expression changed nothing", m.name), false));
+        return Ok((
+            format!("MUTANT {}: the sed expression changed nothing", m.name),
+            false,
+        ));
     }
     std::fs::write(doc.join(&rel), changed).map_err(|e| fail(2, format!("fb selftest: {e}")))?;
     let sample = format!("usage/INPUT-{}.md", dm.doc);
@@ -320,7 +331,10 @@ fn doc_mutant(exe: &Path, root: &Path, court: &Path, scratch: &Path, dm: &DocMut
     if !o.status.success() {
         let log = String::from_utf8_lossy(&o.stderr);
         let head: Vec<&str> = log.lines().take(3).collect();
-        return Ok((format!("MUTANT {}: render failed: {}", m.name, head.join("\n")), false));
+        return Ok((
+            format!("MUTANT {}: render failed: {}", m.name, head.join("\n")),
+            false,
+        ));
     }
     // a mutant is meant to fail the checker, so its exit status is ignored
     let o = capture(
@@ -331,7 +345,11 @@ fn doc_mutant(exe: &Path, root: &Path, court: &Path, scratch: &Path, dm: &DocMut
             .arg(&doc)
             .args(["--engine", engine, "--no-render", "--only", dm.doc]),
     )?;
-    let text = format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr));
+    let text = format!(
+        "{}{}",
+        String::from_utf8_lossy(&o.stdout),
+        String::from_utf8_lossy(&o.stderr)
+    );
     Ok(verdict(m, &text))
 }
 
@@ -375,10 +393,19 @@ pub fn main(args: &[String]) -> Res<ExitCode> {
     if !court.join("checks.yaml").is_file() {
         // a default-checks court: its mutants are data in mutants::DOC_MUTANTS
         let canon = std::fs::canonicalize(&root).unwrap_or_else(|_| root.clone());
-        let rel = court.strip_prefix(&canon).map(|r| r.to_string_lossy().into_owned()).unwrap_or_default();
+        let rel = court
+            .strip_prefix(&canon)
+            .map(|r| r.to_string_lossy().into_owned())
+            .unwrap_or_default();
         let ms = doc_mutants_of(&rel);
         if ms.is_empty() {
-            return Err(fail(2, format!("fb selftest: {}: no checks.yaml and no DOC_MUTANTS entry", court.display())));
+            return Err(fail(
+                2,
+                format!(
+                    "fb selftest: {}: no checks.yaml and no DOC_MUTANTS entry",
+                    court.display()
+                ),
+            ));
         }
         let mut fails = 0;
         for dm in ms {
@@ -477,7 +504,9 @@ mod tests {
         assert_eq!(ms.len(), 4);
         assert!(ms.iter().all(|dm| dm.m.want == "CA2-COVER-002"));
         for doc in ["opening-brief", "answering-brief", "reply-brief"] {
-            assert!(ms.iter().any(|dm| dm.doc == doc && dm.m.kind == Kind::Layout));
+            assert!(ms
+                .iter()
+                .any(|dm| dm.doc == doc && dm.m.kind == Kind::Layout));
         }
         assert!(ms.iter().any(|dm| dm.m.kind == Kind::Latex));
         assert!(doc_mutants_of("courts/nowhere").is_empty());
