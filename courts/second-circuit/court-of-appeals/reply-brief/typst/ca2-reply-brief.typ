@@ -14,13 +14,13 @@
 
 #let font-family = "Liberation Serif"          // CA2-FORM-004: serif, proportional; Times New Roman substitute per docs/FONTS.md. Vendored in /fonts.
 #let type-size = 14pt                      // CA2-FORM-004: FRAP 32(a)(5)(A), 14-point or larger, everywhere.
-#let docket-size = 72pt                    // CA2-COVER-001: Local Rule 32.1(a)(1), docket number at least one inch high.
+#let docket-size = 110pt                   // CA2-COVER-002: Local Rule 32.1(a)(1), docket number "in type at least one inch high", read as the printed figures: Times New Roman (and Liberation Serif) figures are about 0.66 em tall, so 110 pt prints them about 1.0 in tall (72 pt type printed them about 0.66 in). Checked on the PDF by CA2-COVER-002 (tools/check/lib.sh chk_docket_height).
 // Cross-engine layout model (lib/typst/xengine.typ; docs/EVAL-LOOP.md, "Cross-engine gate"): every line is a box of
 // its pitch with the baseline at 0.8 of it, the boxes touch, and the space between blocks is the larger of the space
 // below the one and above the other (Word's exact line spacing; LaTeX \pdfeachlineheight).
 #let pitch-double = 31.4pt                 // double spacing, about 2.24 x type size
 #let pitch-single = 20pt                   // headings, quotations, footnotes, TOC/TOA, cover, certificates: single-spaced
-#let pitch-docket = 80pt                   // the cover's one-inch docket number
+#let pitch-docket = 120pt                  // the cover's docket line box (0.8 of it above the baseline holds the 110 pt figures)
 #let pitch-cover = 17pt                    // the cover's other lines
 #let single-leading = 0pt                  // the line boxes carry the spacing: no leading between them
 #let toc-page-col = 36pt                   // TOC: the page numbers keep the last 36 pt of the line to themselves
@@ -283,13 +283,21 @@
   h(0.5em); g.phone
 })
 
+/// The docket number at docket-size, condensed to the text width when it is wider (a long number with its suffix,
+/// "25-3142-cr", is about 510 pt): its height, which the rule governs, never shrinks.
+#let docket-line(n, weight) = layout(sz => {
+  let t = text(size: docket-size, weight: weight, ..edges(pitch-docket), n)
+  let w = measure(t).width
+  if w <= sz.width { t } else { scale(x: sz.width / w * 100%, reflow: true, t) }
+})
+
 #let cover-body(meta, gap) = {
   // The cover's lines are set closer than single spacing, or four counsel groups would push it onto a second page.
   set text(..edges(pitch-cover))
   set par(first-line-indent: 0pt, leading: single-leading, spacing: 0.35em, justify: false)
   set align(center)
   // The docket number, centered at the top (FRAP 32(a)(2)(A); Local Rule 32.1(a)(1)).
-  text(size: docket-size, ..edges(pitch-docket), need(meta, "case_number"))
+  docket-line(need(meta, "case_number"), "regular")
   v(gap)
   // The name of the court (FRAP 32(a)(2)(B)).
   [In the United States Court of Appeals for the Second Circuit]

@@ -420,3 +420,24 @@ generated_heads() {
 
 # Gate 1-3 checks are split into this module to keep the shared library reviewable.
 source "$CHK/_lib/lib-helpers.sh"
+
+# A docket number printed at least $1 inches tall (default 1.0), measured as ink, not type size: page 1's tallest word
+# (pdftotext's box, the docket number on any brief cover) is rendered at 300 dpi and trimmed to its ink, so the figure
+# height is what is compared (2d Cir. L.R. 32.1(a)(1): "in type at least one inch high"; fb-595.107). Needs pdftoppm
+# and ImageMagick (magick or convert; tools/bootstrap.sh installs it).
+chk_docket_height() {
+  local min=${1:-1.0} dpi=300 box l t r b word im x y w h px
+  box=$(awk -F'\t' '$1 == 1 && $6 > best { best = $6; s = $2 "\t" $3 "\t" $4 "\t" $5 "\t" $7 } END { print s }' "$W/words.tsv")
+  if [ -z "$box" ]; then MEAS="no text on page 1"; return; fi
+  IFS=$'\t' read -r l t r b word <<<"$box"
+  im=$(command -v magick || command -v convert) || { MEAS="ImageMagick (magick or convert) not found"; return; }
+  read -r x y w h < <(awk -v l="$l" -v t="$t" -v r="$r" -v b="$b" -v d="$dpi" \
+    'BEGIN { printf "%d %d %d %d\n", l * d / 72, t * d / 72, (r - l) * d / 72 + 1, (b - t) * d / 72 + 1 }')
+  pdftoppm -f 1 -l 1 -r "$dpi" -x "$x" -y "$y" -W "$w" -H "$h" -gray -singlefile "$PDF" "$W/docket" >/dev/null 2>&1
+  px=$("$im" "$W/docket.pgm" -threshold 50% -trim -format '%h' info: 2>/dev/null || echo 0)
+  MEAS=$(awk -v p="$px" -v d="$dpi" -v wd="$word" 'BEGIN { printf "\"%s\": ink %.3f in tall (%d px at %d dpi)", wd, p / d, p, d }')
+  awk -v p="$px" -v d="$dpi" -v m="$min" 'BEGIN { exit !(p / d >= m - 0.005) }' && ST=PASS || {
+    ST=FAIL
+    DETAIL=$(printf 'the docket number prints %s in tall; the rule needs %s in (raise docket-size)' "$(awk -v p="$px" -v d="$dpi" 'BEGIN { printf "%.3f", p / d }')" "$min")
+  }
+}

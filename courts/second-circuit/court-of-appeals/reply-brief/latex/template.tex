@@ -21,6 +21,7 @@
 % CA2-FORM-003: letter, 1 in margins; the page number in the bottom margin, as typst sets it.
 \usepackage[letterpaper,margin=1in,headheight=0pt,headsep=0pt,footskip=36bp]{geometry}
 \usepackage{enumitem}
+\usepackage{graphicx} % \scalebox: the docket number condensed to the text width
 \usepackage{xengine} % lib/latex/xengine.sty, inlined by fb render
 % Links in the brief are citations (toa:) or none; the fallbacks keep pandoc's output valid.
 \providecommand{\href}[2]{#2}
@@ -167,9 +168,11 @@
 % ---------------------------------------------------------------------------
 % The gaps between the cover's parts: #1 bp, more to fill the page, none when the page is full (typst: the largest
 % gap at which the cover fits one page). The rules are drawn in vertical mode, outside any line box.
-% The one-inch docket number (Local Rule 32.1(a)(1)) in an 80 bp line box; a line that holds boxes (the reply's
+% The one-inch docket number (Local Rule 32.1(a)(1), figures about 1 in tall) in a 120 bp line box; a line that holds boxes (the reply's
 % counsel columns) keeps its natural height.
-\newcommand\briefdocketsize{\xe@lines{72}{80}}
+\newcommand\briefdocketsize{\xe@lines{110}{120}}
+% The docket number condensed to the text width when it is wider (typst docket-line): its height never shrinks.
+\newcommand\briefdocket[1]{\sbox0{#1}\ifdim\wd0>\linewidth\scalebox{\fpeval{\linewidth/\wd0}}[1]{\usebox0}\else\usebox0\fi}
 \newcommand\briefnatural{\xe@natural}
 \newcommand\briefgap[1]{\par\vskip #1bp plus 1fill minus #1bp\relax}
 \newcommand\briefrulesmall{\par\hbox to\linewidth{\hss\vrule width 2in height 0.7bp\hss}}
