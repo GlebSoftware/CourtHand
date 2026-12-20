@@ -651,12 +651,17 @@
 
 /// The keyed authorities (the frontmatter's `authorities: {key: {kind, name, cite, sort}}`, grouped by
 /// layout.yaml `authorities.kinds`): every entry, group by group, sorted by sort key (then key), each with its key, its
-/// group's index and its number k from 1 (lib/pandoc/xdoc.lua keyed alike). An entry of a kind no group lists stops
-/// the render.
+/// group's index and its number k from 1 (lib/pandoc/xdoc.lua keyed alike). A `docket` or `record` entry (a case
+/// known only by its docket number or ECF cite, as cite-detect types it) goes in the `case` group unless a group lists
+/// its own kind. An entry of a kind no group lists stops the render.
+#let group-kind(kinds, kind) = if kind in ("docket", "record") and not kinds.any(g => g.kind == kind) { "case" } else { kind }
 #let keyed-entries(spec, meta) = {
   let au = meta.at("authorities", default: none)
   let kinds = spec.at("authorities", default: (:)).at("kinds", default: none)
   if type(au) != dictionary or kinds == none { return () }
+  au = au.pairs().map(((key, e)) => (key, if type(e) == dictionary and "kind" in e {
+    e + (kind: group-kind(kinds, e.kind))
+  } else { e })).to-dict()
   for (key, e) in au.pairs() {
     if not kinds.any(g => g.kind == e.at("kind", default: none)) {
       panic("xdoc: authority `" + key + "` has kind `" + str(e.at("kind", default: none))

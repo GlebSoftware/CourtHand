@@ -1010,8 +1010,11 @@ function M.keyed(spec, meta)
   if not M.is_keyed(meta) or not kinds then return {}, nil end
   local known = {}
   for _, g in ipairs(kinds) do known[g.kind] = true end
+  -- A docket or record entry (a case known only by its docket number or ECF cite, as cite-detect types it) goes in the
+  -- case group unless a group lists its own kind (lib/typst/xdoc.typ group-kind).
+  local function group_kind(k) if (k == "docket" or k == "record") and not known[k] then return "case" end return k end
   for key, e in pairs(meta.authorities) do
-    if not known[e.kind] then
+    if not known[group_kind(e.kind)] then
       error("xdoc: authority `" .. key .. "` has kind `" .. tostring(e.kind)
         .. "`, which no group of layout.yaml authorities.kinds lists", 0)
     end
@@ -1020,11 +1023,11 @@ function M.keyed(spec, meta)
   for gi, g in ipairs(kinds) do
     local es = {}
     for key, e in pairs(meta.authorities) do
-      if e.kind == g.kind then es[#es + 1] = { key = key, sk = M.sort_key(e), e = e } end
+      if group_kind(e.kind) == g.kind then es[#es + 1] = { key = key, sk = M.sort_key(e), e = e } end
     end
     table.sort(es, function(a, b) if a.sk ~= b.sk then return a.sk < b.sk end return a.key < b.key end)
     for _, x in ipairs(es) do
-      local n = { k = #out + 1, key = x.key, group = gi, kind = x.e.kind, name = x.e.name, cite = x.e.cite }
+      local n = { k = #out + 1, key = x.key, group = gi, kind = group_kind(x.e.kind), name = x.e.name, cite = x.e.cite }
       out[#out + 1] = n
       by[x.key] = n
     end
