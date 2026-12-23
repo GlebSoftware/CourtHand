@@ -23,6 +23,8 @@ Every template is checked against public record: each folder's `usage/` carries 
 
 These templates are not legal advice and do not check your arguments or citations. Verify every output against the court's current rules before you file; the court index below marks what is finished and what is still in progress.
 
+formbook is built by David Awad, a California attorney and software engineer at [Awad Law P.C.](https://awad.esq/?utm_source=github&utm_medium=referral&utm_campaign=formbook) The firm also publishes free [model motions](https://github.com/davidawad/legal-resources), typeset with these templates. Litigators who want help on a technology matter can [book a call](https://awad.esq/consult/?utm_source=github&utm_medium=referral&utm_campaign=formbook).
+
 ## Contribute to open access to the law
 
 Anyone can point their own AI agent at this repo to add courts and document types. Work is split into small units (one court, one document type) listed in `data/worklist.json`; you take one, build it against a real public exemplar, and open a PR. Paste this into Claude Code, Codex, or any agent with a shell and git:
