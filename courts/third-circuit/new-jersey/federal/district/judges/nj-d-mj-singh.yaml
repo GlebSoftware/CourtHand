@@ -16,20 +16,17 @@ facts: []
 checklist:
 - topic: Filing under seal
   field: under_seal_requirements
-  url: https://www.njd.uscourts.gov/sites/njd/files/RLSPreferences.pdf#page=2
-  text: In addition, the proposed order must include reference to the docket entries the party seeks to seal. Counsel shall make every effort to secure the consent of all parties regarding the request to seal and the movant shall certify as to whether all parties consent in its application.
-  unverified_sentences: 1
+  url: https://www.njd.uscourts.gov/sites/njd/files/RLSPreferences.pdf#page=3
+  text: Motions to seal must comply with Local Civil Rule 5.3(c) and must include a proposed order with proposed findings of fact and conclusions of law. In addition, the proposed order must include reference to the docket entries the party seeks to seal. Counsel shall make every effort to secure the consent of all parties regarding the request to seal and the movant shall certify as to whether all parties consent in its application.
 - topic: Continuances
   field: continuances_calendar_conflicts
   url: https://www.njd.uscourts.gov/sites/njd/files/RLSPreferences.pdf#page=1
-  text: Conferences are scheduled with ample notice to the parties. [...] The party seeking an adjournment should attempt to gain the consent of all other parties before submitting said request. The request should be made in writing via CM/ECF as a letter request.
-  unverified_sentences: 1
+  text: 'Conferences are scheduled with ample notice to the parties. Adjournment requests shall be made at least two (2) business days prior to a scheduled conference. The party seeking an adjournment should attempt to gain the consent of all other parties before submitting said request. The request should be made in writing via CM/ECF as a letter request. The request must set forth: (a) the date of the conference; (b) the length of adjournment requested; (c) the basis for the adjournment request; (d) whether all parties consent to or oppose the request; and (e) whether the adjournment request, if granted, would impact other scheduled dates or deadlines. Absent exigent circumstances, adjournment requests made after two (2) business before a conference shall not be granted.'
 - topic: Lead counsel
   field: lead_counsel_requirement
-  url: https://www.njd.uscourts.gov/sites/njd/files/RLSPreferences.pdf#page=3
-  unverified_sentences: 1
+  url: https://www.njd.uscourts.gov/sites/njd/files/RLSPreferences.pdf#page=4
+  text: Trial counsel as well as individuals with full settlement authority must appear at settlement conferences, unless prior permission has been granted to participate by remote means.
 - topic: Notice of settlement
   field: settlement_notification
-  url: https://www.njd.uscourts.gov/sites/njd/files/RLSPreferences.pdf#page=3
-  text: The parties must exchange a demand and offer before the settlement conference. Each party shall submit, by email to RLS_orders@njd.uscourts.gov, a confidential settlement memorandum of no more than ten (10) double-spaced pages no later than five (5) business days before the conference.
-  unverified_sentences: 1
+  url: https://www.njd.uscourts.gov/sites/njd/files/RLSPreferences.pdf#page=4
+  text: Trial counsel as well as individuals with full settlement authority must appear at settlement conferences, unless prior permission has been granted to participate by remote means. The parties must exchange a demand and offer before the settlement conference. Each party shall submit, by email to RLS_orders@njd.uscourts.gov, a confidential settlement memorandum of no more than ten (10) double-spaced pages no later than five (5) business days before the conference.

@@ -17,8 +17,7 @@ checklist:
 - topic: Motion hearing days
   field: motion_hearing_days
   url: https://apps.cacd.uscourts.gov/Jps/honorable-sheri-pym
-  text: It is not necessary to clear a motion date with the court clerk prior to filing the motion. [...] It is not necessary to clear a civil motion date with the Court Room Deputy Clerk (CRD) prior to filing the motion. The Court may take any motion under submission without oral argument. The parties shall contact the CRD to schedule all motions in criminal cases.
-  unverified_sentences: 3
+  text: Civil motions will continue to be heard on Tuesdays at 11:00 a.m. for the remainder of 2026. As of 2027 civil motions are heard on Mondays at 10:00 a.m. (If Monday is a holiday, next motion date is the following Monday.) It is not necessary to clear a motion date with the court clerk prior to filing the motion.
 - topic: Proposed orders
   field: proposed_orders
   url: https://apps.cacd.uscourts.gov/Jps/honorable-sheri-pym

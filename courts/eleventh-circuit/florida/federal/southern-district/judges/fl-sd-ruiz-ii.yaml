@@ -41,7 +41,12 @@ checklist:
   field: remote_appearances
   url: https://www.flsd.uscourts.gov/sites/flsd/files/JudgeRodolfoRuiz-Policies-and-Procedures-6.14.2024edit-RAR.pdf#page=2
   text: Counsel for each party shall appear in person for hearings on all substantive motions. Counsel may request to appear by telephone or video teleconference platform by Motion at least one (1) day before the scheduled hearing.
+- topic: Lead counsel
+  field: lead_counsel_requirement
+  url: https://www.flsd.uscourts.gov/sites/flsd/files/JudgeRodolfoRuiz-Policies-and-Procedures-6.14.2024edit-RAR.pdf#page=2
+  unverified_sentences: 1
 - topic: Notice of settlement
   field: settlement_notification
   url: https://www.flsd.uscourts.gov/sites/flsd/files/JudgeRodolfoRuiz-Policies-and-Procedures-6.14.2024edit-RAR.pdf#page=2
   text: If a settlement is reached, please immediately contact chambers by telephone (305-523-5730) and/or email (ruiz@flsd.uscourts.gov) in addition to filing a notice of settlement on CM/ECF.
+  unverified_sentences: 3

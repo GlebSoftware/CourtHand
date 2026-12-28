@@ -24,7 +24,7 @@ checklist:
 - topic: Motion hearing days
   field: motion_hearing_days
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/Updated-EJD-Civil-Standing-Order-Aug-2022.pdf
-  text: Civil Motions are heard on Thursdays at 9:00 a.m. by reservation only. [...] Motions must be filed and noticed within 14 calendar days of reserving a hearing date with Judge Davila's Courtroom Deputy. Failure to timely file any motion will result in the expiration of the hearing reservation without further notice to the parties.
+  text: Civil Motions are heard on Thursdays at 9:00 a.m. by reservation only. [...] Motions must be filed and noticed within 14 calendar days of reserving a hearing date with Judge Davila's Courtroom Deputy. Failure to timely file any motion will result in the expiration of the hearing reservation without further notice to the parties. Absent good cause, the briefing schedule for motions shall allow at least 14 days between the final filing and the hearing date.
   unverified_sentences: 1
 - topic: Proposed orders
   field: proposed_orders
@@ -33,11 +33,11 @@ checklist:
 - topic: Chambers copies
   field: chambers_copies_details
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/Updated-EJD-Civil-Standing-Order-Aug-2022.pdf
-  text: The parties are required to submit chambers copies of pleadings (complaints, answers, cross-complaints, etc.) and briefing and supporting materials for dispositive motions. The printed copies shall be marked “Chambers Copy – Do Not File” and shall be clearly marked with the case number and name of the assigned judge. Chambers copies shall be mailed or delivered to the Clerk’s Office.
+  text: The parties are required to submit chambers copies of pleadings (complaints, answers, cross-complaints, etc.) and briefing and supporting materials for dispositive motions. The printed copies shall be marked “Chambers Copy – Do Not File” and shall be clearly marked with the case number and name of the assigned judge. Chambers copies shall be mailed or delivered to the Clerk’s Office. When all or a portion of a filing has been sealed, the parties shall submit only the unredacted version of that filing. Chambers copies of unredacted documents shall clearly indicate the portions that are subject to sealing orders. Whenever possible, the spine of a binder containing chambers copies should not exceed three inches in width, even if this limitation results in the use of multiple binders. Documents should be printed on both sides of each sheet of paper.
 - topic: Ex parte applications
   field: ex_parte_notice
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/Updated-EJD-Civil-Standing-Order-Aug-2022.pdf
-  text: Parties and counsel shall not engage in any ex parte communication with Judge Davila or his chambers staff by telephone, facsimile, e-mail or any other means unless such contact has been authorized in advance. Judge Davila does not review or respond to letters or letter briefs providing case information or seeking relief from the Court even if the letter is filed on the docket.
+  text: Parties and counsel may contact Judge Davila’s Courtroom Deputy, Cheré Robinson, at (408) 535-5356 or ejdcrd@cand.uscourts.gov with any inquiries regarding scheduling or any other matter. Parties and counsel shall not engage in any ex parte communication with Judge Davila or his chambers staff by telephone, facsimile, e-mail or any other means unless such contact has been authorized in advance. Judge Davila does not review or respond to letters or letter briefs providing case information or seeking relief from the Court even if the letter is filed on the docket.
 - topic: Remote appearances
   field: remote_appearances
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/Updated-EJD-Civil-Standing-Order-Aug-2022.pdf

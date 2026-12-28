@@ -19,7 +19,7 @@ facts:
   field: font_formatting
   url: https://apps.cacd.uscourts.gov/JpsApi/judge/honorable-david-o-carter
   verified: true
-  pdf_sha256: 62527c2bf8607fe1a58135eaeb799519d036d9844d154ead90ed1179604b8c03
+  pdf_sha256: 95fc9860cd9a27693c7d6a2b43d1aa2ea62853906b6f05ba88b75bc91478fc1c
   matched: court-index
 - id: footnote.same_as_body
   value: true
@@ -27,7 +27,7 @@ facts:
   field: font_formatting
   url: https://apps.cacd.uscourts.gov/JpsApi/judge/honorable-david-o-carter
   verified: true
-  pdf_sha256: 62527c2bf8607fe1a58135eaeb799519d036d9844d154ead90ed1179604b8c03
+  pdf_sha256: 95fc9860cd9a27693c7d6a2b43d1aa2ea62853906b6f05ba88b75bc91478fc1c
   matched: court-index
 - id: pages.memorandum
   value: 25
@@ -35,7 +35,7 @@ facts:
   field: page_limits_motions
   url: https://apps.cacd.uscourts.gov/JpsApi/judge/honorable-david-o-carter
   verified: true
-  pdf_sha256: 62527c2bf8607fe1a58135eaeb799519d036d9844d154ead90ed1179604b8c03
+  pdf_sha256: 95fc9860cd9a27693c7d6a2b43d1aa2ea62853906b6f05ba88b75bc91478fc1c
   matched: court-index
 - id: pages.reply
   value: 10
@@ -43,7 +43,7 @@ facts:
   field: page_limits_replies
   url: https://apps.cacd.uscourts.gov/JpsApi/judge/honorable-david-o-carter
   verified: true
-  pdf_sha256: 62527c2bf8607fe1a58135eaeb799519d036d9844d154ead90ed1179604b8c03
+  pdf_sha256: 95fc9860cd9a27693c7d6a2b43d1aa2ea62853906b6f05ba88b75bc91478fc1c
   matched: court-index
 checklist:
 - topic: Motion hearing days
@@ -58,8 +58,7 @@ checklist:
 - topic: Proposed orders
   field: proposed_orders
   url: https://apps.cacd.uscourts.gov/Jps/honorable-david-o-carter
-  text: For email submissions of proposed orders, the Court prefers that proposed orders be submitted in Word format only. Email submissions of proposed orders should be sent to DOC_Chambers@cacd.uscourts.gov. Please note the Court does not have the capability to process proposed orders via CD or disk.
-  unverified_sentences: 1
+  text: 'Proposed Orders: Please refer to L.R. 5-4.4.1 (requiring electronic filing of proposed orders in PDF format) and L.R. 5-4.4.2 (requiring email submission of proposed orders in Word-processing formats). For email submissions of proposed orders, the Court prefers that proposed orders be submitted in Word format only. Email submissions of proposed orders should be sent to DOC_Chambers@cacd.uscourts.gov. Please note the Court does not have the capability to process proposed orders via CD or disk.'
 - topic: Chambers copies
   field: chambers_copies_details
   url: https://apps.cacd.uscourts.gov/Jps/honorable-david-o-carter
@@ -82,13 +81,12 @@ checklist:
 - topic: Remote appearances
   field: remote_appearances
   url: https://apps.cacd.uscourts.gov/Jps/honorable-david-o-carter
-  text: Any request for a remote appearance must be e-filed promptly with a declaration showing good cause. [...] The Court does not permit telephonic appearances.
-  unverified_sentences: 2
+  text: All proceedings- including trials, motion hearings, scheduling conferences, and status conferences- will be held IN PERSON in Courtroom 10A. Any request for a remote appearance must be e-filed promptly with a declaration showing good cause. Requests for remote appearance are rarely granted. The parties must appear in person for hearings and conferences before the Court. The Court does not permit telephonic appearances.
 - topic: Continuances
   field: continuances_calendar_conflicts
   url: https://apps.cacd.uscourts.gov/JpsApi/file/2eb96462-b182-460c-86b4-288cbe367576#page=2
-  text: This Court has a strong interest in adhering to scheduled dates. Changes in dates are disfavored. Trial dates set by the Court are firm and will rarely be changed, except that the Court may advance the trial date up to two weeks. Any request, whether by application or stipulation, to continue the date of any matter before this Court must be supported by a detailed explanation of the grounds for the requested continuance or extension of time. [...] If a stipulation is not forthcoming, counsel should file an Ex Parte Application seeking to continue the hearing date.
-  unverified_sentences: 2
+  text: 'This Court has a strong interest in adhering to scheduled dates. Changes in dates are disfavored. Trial dates set by the Court are firm and will rarely be changed, except that the Court may advance the trial date up to two weeks. Any request, whether by application or stipulation, to continue the date of any matter before this Court must be supported by a detailed explanation of the grounds for the requested continuance or extension of time. Calendar conflicts: If counsel has a calendar conflict with any matter set for hearing on the Court''s calendar, counsel should seek a stipulation from all opposing counsel to change the hearing date. If a stipulation is not forthcoming, counsel should file an Ex Parte Application seeking to continue the hearing date.'
+  unverified_sentences: 1
 - topic: Lead counsel
   field: lead_counsel_requirement
   url: https://apps.cacd.uscourts.gov/JpsApi/file/2eb96462-b182-460c-86b4-288cbe367576

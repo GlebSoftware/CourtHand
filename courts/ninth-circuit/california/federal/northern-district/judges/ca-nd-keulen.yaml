@@ -17,7 +17,7 @@ checklist:
 - topic: Motion hearing days
   field: motion_hearing_days
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/SvK-Civil_and_DiscoveryReferralMatters_StandingOrder-2-2026.pdf
-  text: Civil case management conferences are held on Tuesdays at 9:30 a.m. Civil motions are heard on Tuesdays at 10:00 a.m. Civil pretrial conferences are held on Thursdays at 9:30 a.m.
+  text: Civil case management conferences are held on Tuesdays at 9:30 a.m. Civil motions are heard on Tuesdays at 10:00 a.m. Civil pretrial conferences are held on Thursdays at 9:30 a.m. Parties are not required to reserve a hearing date but should confirm at cand.uscourts.gov that the Court is not unavailable on the date selected. Hearings and motions may be reset by the Court as its calendar requires. For questions regarding scheduling, please contact the Courtroom Deputy at svkcrd@cand.uscourts.gov or (408) 535-5363.
 - topic: Oral argument
   field: oral_argument_default
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/SvK-Civil_and_DiscoveryReferralMatters_StandingOrder-2-2026.pdf
@@ -29,7 +29,7 @@ checklist:
 - topic: Chambers copies
   field: chambers_copies_details
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/SvK-Civil_and_DiscoveryReferralMatters_StandingOrder-2-2026.pdf
-  text: Pursuant to Civil Local Rule 5-1(d)(7), no chambers copies are required unless specifically requested by the Court.
+  text: Pursuant to Civil Local Rule 5-1(d)(7), no chambers copies are required unless specifically requested by the Court. If chambers copies are requested by the Court, parties are to notify the courtroom deputy at svkcrd@cand.uscourts.gov when they have been delivered.
 - topic: Filing under seal
   field: under_seal_requirements
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/SvK-Civil_and_DiscoveryReferralMatters_StandingOrder-2-2026.pdf

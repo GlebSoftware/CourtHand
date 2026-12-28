@@ -17,7 +17,7 @@ checklist:
 - topic: Motion hearing days
   field: motion_hearing_days
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/SK-Standing-Order.pdf
-  text: 'Motions are heard each Monday: civil motions at 9:30 a.m. and criminal motions at 11:00 a.m. During the months when Judge Kim is on criminal duty, the Court may move any civil motion to 11:00 a.m.'
+  text: 'Motions are heard each Monday: civil motions at 9:30 a.m. and criminal motions at 11:00 a.m. During the months when Judge Kim is on criminal duty, the Court may move any civil motion to 11:00 a.m. Civil case management and status conferences are heard on Mondays at 1:30 p.m. Pretrial conferences are held on Fridays at 1:30 p.m. Parties need not reserve a hearing date, but should confirm the Court’s availability by viewing the scheduling notes for Judge Kim on the Northern District of California website at http://www.cand.uscourts.gov. The Court may reset hearing dates as the Court’s calendar requires.'
 - topic: Proposed orders
   field: proposed_orders
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/SK-Standing-Order.pdf
@@ -31,3 +31,8 @@ checklist:
   field: discovery_referral
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/SK-Standing-Order.pdf
   text: The joint letter shall not exceed eight (8) double-spaced pages, excluding the cover page, without leave of Court, and may not be accompanied by exhibits or affidavits other than exact copies of interrogatories, requests for production of documents and/or responses, privilege logs, and relevant deposition testimony. In addition, the joint letter shall not contain any footnotes.
+- topic: Remote appearances
+  field: remote_appearances
+  url: https://cand.uscourts.gov/sites/default/files/standing-orders/SK-Standing-Order.pdf
+  text: The Court conducts Case Management Conferences via Zoom (public webinar). [...] The facts establishing good cause must be set forth in the request. [...] All motion hearings, case management, status and pretrial conferences conducted on Zoom are recorded on Zoom. The hearing and conferences that are held in person are audio recorded. They are not reported by a court reporter unless counsel requests a court reporter in advance. In the event that a discovery hearing is ordered, the counsel shall appear in person. Permission for a party to attend by telephone or Zoom may be granted, in the Court’s discretion, upon written request made at least two (2) weeks in advance of the hearing should the Court determine that good cause exists to excuse personal attendance and that personal attendance is not needed in order to have an effective discovery hearing.
+  unverified_sentences: 2

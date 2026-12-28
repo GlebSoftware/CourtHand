@@ -54,8 +54,7 @@ checklist:
 - topic: Tentative rulings
   field: tentative_rulings
   url: https://apps.cacd.uscourts.gov/Jps/honorable-christina-a-snyder
-  text: Generally, prior to argument, written tentative rulings are provided to counsel on the date of the scheduled hearing, in court. The courtroom is open to the public twenty (20) minutes before calendar call, upon which counsel may obtain such written tentative rulings, if available.
-  unverified_sentences: 2
+  text: ARE TENTATIVE RULINGS ISSUED? Generally, prior to argument, written tentative rulings are provided to counsel on the date of the scheduled hearing, in court. The courtroom is open to the public twenty (20) minutes before calendar call, upon which counsel may obtain such written tentative rulings, if available. In some cases, counsel will be notified that the motion has been taken under submission and that counsel need not appear for oral argument. The Court provides oral or written tentative rulings on most motions.
 - topic: Remote appearances
   field: remote_appearances
   url: https://apps.cacd.uscourts.gov/Jps/honorable-christina-a-snyder

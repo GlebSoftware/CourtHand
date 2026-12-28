@@ -18,15 +18,6 @@ checklist:
   field: proposed_orders
   url: https://www.njd.uscourts.gov/content/jamel-k-semper
   text: 'Proposed Orders: If any relief is being sought, the CM/ECF filing must be accompanied by a proposed order in searchable PDF format.'
-- topic: Exhibits and ECF
-  field: ecf_stamp_requirements
-  url: https://www.njd.uscourts.gov/content/jamel-k-semper
-  text: Supporting documents, such as exhibits, may be filed in non-searchable PDF format.
-  unverified_sentences: 1
-- topic: Generative AI
-  field: ai_disclosure_requirement
-  url: https://www.njd.uscourts.gov/content/jamel-k-semper
-  unverified_sentences: 1
 - topic: Continuances
   field: continuances_calendar_conflicts
   url: https://www.njd.uscourts.gov/content/jamel-k-semper

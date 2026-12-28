@@ -16,21 +16,29 @@ facts: []
 checklist:
 - topic: Motion hearing days
   field: motion_hearing_days
-  url: https://www.gand.uscourts.gov/sites/gand/files/JPB_CV_Standing_Order_26.pdf#page=31
-  unverified_sentences: 1
+  url: https://www.gand.uscourts.gov/sites/gand/files/JPB_CV_Standing_Order.pdf#page=30
+  text: In accordance with Local Rule 7.1(E), NDGa, motions are usually decided without oral argument, but the Court will consider any request for a hearing.
+- topic: Notice and briefing schedule
+  field: motion_notice_days
+  url: https://www.gand.uscourts.gov/sites/gand/files/JPB_CV_Standing_Order.pdf#page=34
+  text: Unless otherwise directed, all motions in limine shall be filed at least fourteen days before the pretrial conference. Briefs in opposition to motions in limine should be filed at least seven days before the pretrial conference. Unless otherwise indicated, the Court will decide motions in limine prior to or at the pretrial conference. In accordance with Local Rule 26.2C, NDGa, Daubert motions must be filed no later than the date the proposed Pretrial Order is submitted. Briefs in opposition must be filed within fourteen days following the Daubert motion and reply briefs must be filed seven days thereafter.
 - topic: Oral argument
   field: oral_argument_default
-  url: https://www.gand.uscourts.gov/sites/gand/files/JPB_CV_Standing_Order_26.pdf#page=31
-  unverified_sentences: 3
+  url: https://www.gand.uscourts.gov/sites/gand/files/JPB_CV_Standing_Order.pdf#page=30
+  text: In accordance with Local Rule 7.1(E), NDGa, motions are usually decided without oral argument, but the Court will consider any request for a hearing. [...] The Court will strongly consider granting oral argument on a contested, substantive motion in any case where a lawyer with less than seven years of experience will conduct the oral argument (or at least a large majority), it being the Court's belief that young lawyers need more opportunities for Court appearances than they usually receive.
+  unverified_sentences: 1
 - topic: Proposed orders
   field: proposed_orders
-  url: https://www.gand.uscourts.gov/sites/gand/files/JPB_CV_Standing_Order_26.pdf#page=7
-  unverified_sentences: 1
+  url: https://www.gand.uscourts.gov/sites/gand/files/JPB_CV_Standing_Order.pdf#page=7
+  text: For all consent, unopposed or joint motions, the filing party shall include a proposed order granting the motion.
 - topic: Chambers copies
   field: chambers_copies_details
-  url: https://www.gand.uscourts.gov/sites/gand/files/JPB_CV_Standing_Order_26.pdf#page=5
-  unverified_sentences: 6
+  url: https://www.gand.uscourts.gov/sites/gand/files/JPB_CV_Standing_Order.pdf#page=5
+  text: Parties frequently forward copies of motions or other filings directly to chambers for the Court's convenience. Courtesy copies are no longer necessary unless specifically requested by chambers.
 - topic: Filing under seal
   field: under_seal_requirements
-  url: https://www.gand.uscourts.gov/sites/gand/files/JPB_CV_Standing_Order_26.pdf#page=26
-  unverified_sentences: 15
+  url: https://www.gand.uscourts.gov/sites/gand/files/JPB_CV_Standing_Order.pdf#page=26
+  text: The Court is aware that the parties will at times agree to designate documents as "Confidential. However, the Court will not approve consent protective orders that conflict with the Court's view on the sealing of materials. As a guide to counsel, the Court notes that documents, tangible things and information ordinarily are not truly confidential unless they constitute either (1) a "trade secret," as defined by Section 1(4) of the Uniform Trade Secrets Act, or for cases applying Georgia law, O.C.G.A. § 10-1-761(4); (2) personal identifying information, such as a Social Security number or (3) personal health information protected by the Health Insurance Portability and Accountability Act. [...] As further clarification, the Court notes that a mere reference or discussion of confidential information does not warrant sealing of the entire document and all attachments to be filed. Instead, the Court is only interested in sealing (or filing in a redacted format) very specific portions of documents that contain or refer to confidential information. For documents filed other than during a hearing or trial, counsel shall electronically file on CM/ECF a motion to seal that lists the document(s) that counsel wants filed under seal and a proposed order granting the motion. The documents that counsel wish to be sealed should be provisionally filed on CM/ECF, per the directions set out in Procedures for Electronic Filing Under Seal in Civil Cases on the Court's website under "Electronic Case Filing Info. See also Appendix H to the Local Rules, NDGa. Counsel should not send paper copies of the documents to chambers or to the Clerk's Office. The Court will normally not seal documents used in open court at a hearing or trial absent extraordinary circumstances. The Court cautions that only in rare instances will it be appropriate to seal an entire document from public access. Thus, pleadings, motions or briefs which mention or reference a document containing confidential information, without disclosing the nature or contents of the protected information, shall not be sealed or filed in a redacted format.
+  unverified_sentences: 3
+review:
+- (of one kind of motion) Objections to a magistrate judge's or special master's report and recommendation and any responses to those objections shall be limited to twenty pages, absent special permission of the Court.

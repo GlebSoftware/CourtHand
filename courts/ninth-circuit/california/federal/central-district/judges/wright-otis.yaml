@@ -19,7 +19,7 @@ facts:
   field: font_formatting
   url: https://apps.cacd.uscourts.gov/JpsApi/judge/honorable-otis-d-wright-ii
   verified: true
-  pdf_sha256: 9b8fbf9c95aa3f8553d0e79d1233dd4afb402e987c8761a53ee383dcffd96a46
+  pdf_sha256: 5eb274bd1304d6149bb8f4d8451be48b2262846198ebd205095fbb98fcbc3c44
   matched: court-index
 - id: body.face
   value: Times New Roman
@@ -27,7 +27,7 @@ facts:
   field: font_formatting
   url: https://apps.cacd.uscourts.gov/JpsApi/judge/honorable-otis-d-wright-ii
   verified: true
-  pdf_sha256: 9b8fbf9c95aa3f8553d0e79d1233dd4afb402e987c8761a53ee383dcffd96a46
+  pdf_sha256: 5eb274bd1304d6149bb8f4d8451be48b2262846198ebd205095fbb98fcbc3c44
   matched: court-index
 - id: footnote.exact_pt
   value: 12
@@ -35,7 +35,7 @@ facts:
   field: font_formatting
   url: https://apps.cacd.uscourts.gov/JpsApi/judge/honorable-otis-d-wright-ii
   verified: true
-  pdf_sha256: 9b8fbf9c95aa3f8553d0e79d1233dd4afb402e987c8761a53ee383dcffd96a46
+  pdf_sha256: 5eb274bd1304d6149bb8f4d8451be48b2262846198ebd205095fbb98fcbc3c44
   matched: court-index
 - id: words.memorandum
   value: 7000
@@ -43,7 +43,7 @@ facts:
   field: page_limits_motions
   url: https://apps.cacd.uscourts.gov/JpsApi/judge/honorable-otis-d-wright-ii
   verified: true
-  pdf_sha256: 9b8fbf9c95aa3f8553d0e79d1233dd4afb402e987c8761a53ee383dcffd96a46
+  pdf_sha256: 5eb274bd1304d6149bb8f4d8451be48b2262846198ebd205095fbb98fcbc3c44
   matched: court-index
 - id: words.reply
   value: 3300
@@ -56,9 +56,8 @@ facts:
 checklist:
 - topic: Motion hearing days
   field: motion_hearing_days
-  url: https://apps.cacd.uscourts.gov/JpsApi/file/47e18b58-ab3e-4ff2-a84d-d1a85eafb138
-  text: It is not necessary to clear a motion date with the Court Clerk prior to filing the motion. [...] Criminal Motions -- Mondays at 10:00 a.m. only. Civil Motions -- Mondays at 1:30 p.m. only. Civil Pre-Trial Conferences -- Mondays at 1:30 p.m.
-  unverified_sentences: 1
+  url: https://apps.cacd.uscourts.gov/JpsApi/file/31ce3b0c-1023-4ab7-9af6-08df2b0a52db
+  text: It is not necessary to clear a motion date with the Court Clerk prior to filing the motion. The Court hears motions on Mondays, Criminal at 10:00 a.m. and Civil at 1:30 p.m.
 - topic: Notice and briefing schedule
   field: motion_notice_days
   url: https://apps.cacd.uscourts.gov/Jps/honorable-otis-d-wright-ii

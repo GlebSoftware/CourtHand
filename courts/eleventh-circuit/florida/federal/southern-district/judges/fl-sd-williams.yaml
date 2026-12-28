@@ -25,4 +25,9 @@ checklist:
 - topic: Continuances
   field: continuances_calendar_conflicts
   url: https://www.flsd.uscourts.gov/sites/flsd/files/Judge-Williams-Court-Practices-Procedures-for-Civil-Cases.pdf#page=3
+  text: Once a Scheduling Order has been entered by the Court, motions for extensions of time are disfavored and will not be granted absent compelling circumstances.
   unverified_sentences: 4
+- topic: Notice of settlement
+  field: settlement_notification
+  url: https://www.flsd.uscourts.gov/sites/flsd/files/Judge-Williams-Court-Practices-Procedures-for-Civil-Cases.pdf#page=6
+  text: If the case settles in whole or in part, counsel must inform the Court immediately by calling or emailing chambers (Williams@flsd.uscourts.gov) and promptly filing a joint stipulation of dismissal.

@@ -17,7 +17,7 @@ checklist:
 - topic: Proposed orders
   field: proposed_orders
   url: https://www.flmd.uscourts.gov/judges/sheri-polster-chappell#motions
-  text: Does the court accept proposed orders or judgments?
+  text: Does the court accept proposed orders or judgments? [...] Parties should not file or email Chambers any proposed order or judgment unless required by Local Rule or the court specifically requests one.
   unverified_sentences: 1
 - topic: Discovery disputes
   field: discovery_referral

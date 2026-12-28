@@ -43,8 +43,8 @@ checklist:
 - topic: Chambers copies
   field: chambers_copies_details
   url: https://apps.cacd.uscourts.gov/Jps/honorable-james-v-selna
-  text: 'Civil Matters: All motions and related documents (oppositions, replies, exhibits); ex parte applications (excluding PHV Applications) and related documents (oppositions and exhibits); and ALL PRETRIAL DOCUMENTS. Criminal Matters: All motions and related documents (oppositions, replies exhibits); plea agreements and sentencing position. [...] Failure to deliver timely mandatory chambers copies may result in a delay in hearing a motion or ordering the matter off calendar. It is not necessary to send chambers copies of redacted documents. Mandatory chambers copies of Sealed Documents shall be delivered to the Clerk''s Office Intake window, to be placed in the Court''s internal mail box.'
-  unverified_sentences: 3
+  text: 'Mandatory Chambers Copies of the following e-filed documents shall be delivered to the mandatory chambers copy box on the 10th Floor (no copies of redacted documents are required): Civil Matters: All motions and related documents (oppositions, replies, exhibits); ex parte applications (excluding PHV Applications) and related documents (oppositions and exhibits); and ALL PRETRIAL DOCUMENTS. Criminal Matters: All motions and related documents (oppositions, replies exhibits); plea agreements and sentencing position. [...] Failure to deliver timely mandatory chambers copies may result in a delay in hearing a motion or ordering the matter off calendar. It is not necessary to send chambers copies of redacted documents. Mandatory chambers copies of Sealed Documents shall be delivered to the Clerk''s Office Intake window, to be placed in the Court''s internal mail box. If the Mandatory Chambers Copy of a document is an inch or more thick, the filing party should place the Court''s copy in a three ring binder.'
+  unverified_sentences: 1
 - topic: Filing under seal
   field: under_seal_requirements
   url: https://apps.cacd.uscourts.gov/Jps/honorable-james-v-selna

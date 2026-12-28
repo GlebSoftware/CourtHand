@@ -21,7 +21,7 @@ checklist:
 - topic: Notice and briefing schedule
   field: motion_notice_days
   url: https://www.gand.uscourts.gov/sites/gand/files/VMC_CV_Order.pdf#page=36
-  text: Notwithstanding Federal Rule of Bankruptcy Procedure 8013(a)(3)(A) & (B), the fourteen-day response and reply periods of Local Rule 7.1(B) and (C), NDGa, apply to responses and replies to motions filed in a bankruptcy appeal.
+  text: Unless otherwise directed, all motions in limine shall be filed at least twenty-one (21) days before the pretrial conference. Briefs in opposition to motions in limine should be filed at least one ten (10) days before the pretrial conference.
   unverified_sentences: 1
 - topic: Oral argument
   field: oral_argument_default
@@ -30,7 +30,7 @@ checklist:
 - topic: Proposed orders
   field: proposed_orders
   url: https://www.gand.uscourts.gov/sites/gand/files/VMC_CV_Order.pdf#page=11
-  text: A proposed order should be filed along with the motion via CM/ECF. If such a motion is filed less than three days prior to the deadline the parties seek to extend, the parties should promptly alert Chambers to the filing via email to Ms. Shanks.
+  text: Motions for extension, whether joint, unopposed, or designated as consent, will not be granted as a matter of course. Parties seeking an extension should explain with specificity the unanticipated or unforeseen circumstances necessitating the extension and should set forth a timetable for the completion of the tasks for which the extension is sought. Parties should indicate whether opposing counsel consents to the extension. A proposed order should be filed along with the motion via CM/ECF. If such a motion is filed less than three days prior to the deadline the parties seek to extend, the parties should promptly alert Chambers to the filing via email to Ms. Shanks.
 - topic: Chambers copies
   field: chambers_copies_details
   url: https://www.gand.uscourts.gov/sites/gand/files/VMC_CV_Order.pdf#page=5

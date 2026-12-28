@@ -17,22 +17,24 @@ facts:
   value: 5000
   quote: Limit any motion or response to 5,000 words (approximately twenty-five pages).
   field: page_limits_motions
-  url: https://www.txs.uscourts.gov/sites/txs/files/CRE%20Court%20Procedures%202026.10.15.pdf#page=19
-  verified: false
+  url: https://www.txs.uscourts.gov/sites/txs/files/CRE%20Court%20Procedures%202026.10.15_0.pdf#page=19
+  verified: true
+  pdf_sha256: 0b29af8449edc34fb2e53b1c162183e96e4b9cd60e38126f69aaccd71f85bd31
 - id: words.opposition
   value: 5000
   quote: Limit any motion or response to 5,000 words (approximately twenty-five pages).
   field: page_limits_motions
-  url: https://www.txs.uscourts.gov/sites/txs/files/CRE%20Court%20Procedures%202026.10.15.pdf#page=19
-  verified: false
+  url: https://www.txs.uscourts.gov/sites/txs/files/CRE%20Court%20Procedures%202026.10.15_0.pdf#page=19
+  verified: true
+  pdf_sha256: 0b29af8449edc34fb2e53b1c162183e96e4b9cd60e38126f69aaccd71f85bd31
 - id: words.reply
   value: 2000
   quote: Limit any reply to 2,000 words (approximately ten pages).
   field: page_limits_motions
-  url: https://www.txs.uscourts.gov/sites/txs/files/CRE%20Court%20Procedures%202026.10.15.pdf#page=19
+  url: https://www.txs.uscourts.gov/sites/txs/files/CRE%20Court%20Procedures%202026.10.15_0.pdf#page=19
   verified: false
 checklist:
 - topic: Proposed orders
   field: proposed_orders
-  url: https://www.txs.uscourts.gov/sites/txs/files/CRE%20Court%20Procedures%202026.10.15.pdf#page=17
-  unverified_sentences: 2
+  url: https://www.txs.uscourts.gov/sites/txs/files/CRE%20Court%20Procedures%202026.10.15_0.pdf#page=17
+  text: Use Form 11 to prepare draft proposed orders. Include a proposed order granting or denying the requested relief with all nondispositive motions and oppositions.

@@ -30,7 +30,7 @@ checklist:
 - topic: Chambers copies
   field: chambers_copies_details
   url: https://apps.cacd.uscourts.gov/Jps/honorable-george-h-wu
-  unverified_sentences: 1
+  text: Ex parte applications are for extraordinary relief. … A conformed mandatory chambers copy of moving, opposition, or notice of non-opposition papers are to be delivered to the judge's mail box outside the Clerk's Office of the 1st Street Courthouse.
 - topic: Filing under seal
   field: under_seal_requirements
   url: https://apps.cacd.uscourts.gov/Jps/honorable-george-h-wu

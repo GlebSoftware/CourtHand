@@ -21,8 +21,7 @@ checklist:
 - topic: Exhibits and ECF
   field: ecf_stamp_requirements
   url: https://www.njd.uscourts.gov/sites/njd/files/RULESANDPROCEDURESKMW.pdf#page=2
-  text: All papers electronically submitted shall, to the extent possible, be submitted in a text-searchable PDF format.
-  unverified_sentences: 1
+  text: All courtesy copies shall bear the ECF file-stamped receipt across the top of each document.
 - topic: Continuances
   field: continuances_calendar_conflicts
   url: https://www.njd.uscourts.gov/sites/njd/files/RULESANDPROCEDURESKMW.pdf#page=1

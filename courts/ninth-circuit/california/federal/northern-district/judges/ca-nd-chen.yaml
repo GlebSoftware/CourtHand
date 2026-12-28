@@ -20,8 +20,8 @@ checklist:
   unverified_sentences: 3
 - topic: Proposed orders
   field: proposed_orders
-  url: https://cand.uscourts.gov/sites/default/files/standing-orders/Standing-Order-Civil-General-REVISED-12-1-2022.pdf
-  unverified_sentences: 2
+  url: https://cand.uscourts.gov/sites/default/files/standing-orders/Standing-Order-Civil-General-REVISED-12-1-2022.pdf#page=3
+  unverified_sentences: 3
 - topic: Chambers copies
   field: chambers_copies_details
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/Standing-Order-Civil-General-REVISED-12-1-2022.pdf

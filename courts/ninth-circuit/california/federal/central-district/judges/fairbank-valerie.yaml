@@ -17,11 +17,11 @@ checklist:
 - topic: Motion hearing days
   field: motion_hearing_days
   url: https://apps.cacd.uscourts.gov/Jps/honorable-valerie-b-fairbank
-  unverified_sentences: 2
+  text: A party filing a motion in a civil case should not notice a hearing date. Once a motion has been fully briefed, the Court will determine whether oral argument is necessary.
 - topic: Oral argument
   field: oral_argument_default
   url: https://apps.cacd.uscourts.gov/Jps/honorable-valerie-b-fairbank
-  unverified_sentences: 3
+  text: Once a motion has been fully briefed, the Court will determine whether oral argument is necessary. Ex parte applications are normally considered on the papers and are rarely set for hearing. If a hearing is necessary, the parties will be notified.
 - topic: Proposed orders
   field: proposed_orders
   url: https://apps.cacd.uscourts.gov/Jps/honorable-valerie-b-fairbank

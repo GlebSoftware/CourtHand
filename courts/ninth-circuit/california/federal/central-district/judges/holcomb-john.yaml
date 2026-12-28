@@ -17,32 +17,36 @@ facts:
   value: 14
   quote: The Court also specifically directs litigants to L.R. 11-3.1.1, requiring that all documents use a font size of 14-point or larger.
   field: font_formatting
-  url: https://apps.cacd.uscourts.gov/JpsApi/file/4abcd814-3457-4333-2997-08def3e7ee47#page=3
+  url: https://apps.cacd.uscourts.gov/JpsApi/file/7bca02a4-f3ca-42a4-e9ad-08df5ad6e5e9
   verified: true
-  pdf_sha256: 3b3dc8e5584fdb8800c80326c13c620cc95b6b9565894dd97c999bb953cb7be1
+  pdf_sha256: 71efaae2dc4d352bae22934ebe9f72435fb481ec4533f303172227c1e3436377
+  matched: court-index
 - id: pages.memorandum
   value: 25
   quote: Notwithstanding L.R. 11-6.1 & 11-6.2, Memoranda of Points and Authorities in support of or in opposition to motions shall not exceed 25 substantive pages.
   field: page_limits_motions
-  url: https://apps.cacd.uscourts.gov/JpsApi/file/4abcd814-3457-4333-2997-08def3e7ee47#page=5
+  url: https://apps.cacd.uscourts.gov/JpsApi/file/7bca02a4-f3ca-42a4-e9ad-08df5ad6e5e9
   verified: true
-  pdf_sha256: 3b3dc8e5584fdb8800c80326c13c620cc95b6b9565894dd97c999bb953cb7be1
+  pdf_sha256: 71efaae2dc4d352bae22934ebe9f72435fb481ec4533f303172227c1e3436377
+  matched: court-index
 - id: pages.reply
   value: 12
   quote: Replies (which are optional) shall not exceed 12 substantive pages.
   field: page_limits_replies
-  url: https://apps.cacd.uscourts.gov/JpsApi/file/4abcd814-3457-4333-2997-08def3e7ee47#page=5
+  url: https://apps.cacd.uscourts.gov/JpsApi/file/7bca02a4-f3ca-42a4-e9ad-08df5ad6e5e9
   verified: true
-  pdf_sha256: 3b3dc8e5584fdb8800c80326c13c620cc95b6b9565894dd97c999bb953cb7be1
+  pdf_sha256: 71efaae2dc4d352bae22934ebe9f72435fb481ec4533f303172227c1e3436377
+  matched: court-index
 checklist:
 - topic: Motion hearing days
   field: motion_hearing_days
   url: https://apps.cacd.uscourts.gov/JpsApi/file/4abcd814-3457-4333-2997-08def3e7ee47#page=4
-  text: Motions shall be filed and set for hearing in person, in Courtroom 9D of the United States District Court for the Central District of California, located at 411 W. 4th Street, Santa Ana, California, in accordance with L.R. 6-1. Motions will be heard on Fridays commencing at 9:00 a.m. Any motion noticed for a holiday or a day that the Court is not in session may automatically be set to the next Friday without further notice to the parties.
+  unverified_sentences: 3
 - topic: Notice and briefing schedule
   field: motion_notice_days
   url: https://apps.cacd.uscourts.gov/JpsApi/file/4abcd814-3457-4333-2997-08def3e7ee47
-  text: It is not necessary to clear a hearing date with the Courtroom Deputy Clerk before filing a motion. Time for Hearing Motions. Motions shall be filed and set for hearing in person, in Courtroom 9D of the United States District Court for the Central District of California, located at 411 W. 4th Street, Santa Ana, California, in accordance with L.R. 6-1.
+  text: It is not necessary to clear a hearing date with the Courtroom Deputy Clerk before filing a motion. Time for Hearing Motions.
+  unverified_sentences: 1
 - topic: Proposed orders
   field: proposed_orders
   url: https://apps.cacd.uscourts.gov/JpsApi/file/4abcd814-3457-4333-2997-08def3e7ee47#page=3
@@ -50,7 +54,8 @@ checklist:
 - topic: Chambers copies
   field: chambers_copies_details
   url: https://apps.cacd.uscourts.gov/JpsApi/file/4abcd814-3457-4333-2997-08def3e7ee47#page=3
-  text: All original filings are to be filed electronically pursuant to L.R. 5-4. Mandatory Chambers are not required unless specifically requested by Chambers. If Chambers Copies are needed, the Courtroom Deputy will provide all counsel with instructions identifying what is required, in terms of format and content.
+  text: All original filings are to be filed electronically pursuant to L.R. 5-4. [...] If Chambers Copies are needed, the Courtroom Deputy will provide all counsel with instructions identifying what is required, in terms of format and content.
+  unverified_sentences: 1
 - topic: Ex parte applications
   field: ex_parte_notice
   url: https://apps.cacd.uscourts.gov/JpsApi/file/4abcd814-3457-4333-2997-08def3e7ee47#page=14
@@ -75,8 +80,8 @@ checklist:
 - topic: Continuances
   field: continuances_calendar_conflicts
   url: https://apps.cacd.uscourts.gov/JpsApi/file/4abcd814-3457-4333-2997-08def3e7ee47#page=15
-  text: Stipulations extending scheduling dates set by this Court are not effective unless and until approved by the Court. Continuances will be granted only upon a showing of good cause. The assertion that the parties have not concluded their discovery efforts does not constitute "good cause" to extend the case schedule. The assertion that the parties are not ready for trial does not constitute "good cause.
-  unverified_sentences: 1
+  text: Stipulations extending scheduling dates set by this Court are not effective unless and until approved by the Court. Continuances will be granted only upon a showing of good cause. The assertion that the parties have not concluded their discovery efforts does not constitute "good cause" to extend the case schedule.
+  unverified_sentences: 2
 - topic: Lead counsel
   field: lead_counsel_requirement
   url: https://apps.cacd.uscourts.gov/JpsApi/file/4abcd814-3457-4333-2997-08def3e7ee47#page=3
@@ -85,4 +90,5 @@ checklist:
 - topic: Notice of settlement
   field: settlement_notification
   url: https://apps.cacd.uscourts.gov/JpsApi/file/4abcd814-3457-4333-2997-08def3e7ee47#page=5
-  text: d. Withdrawal of, or Non-Opposition to, Motions. In the event that the parties resolve a pending motion, they must notify the Court immediately. Sanctions may issue for failure to comply with this requirement, or the broader requirement set forth in L.R. 7-16 that any party who intends to withdraw a motion, not to oppose a motion, or to seek a continuance of the hearing date for a motion, must notify the Court by 12:00 noon on the Tuesday preceding the hearing date.
+  text: d. Withdrawal of, or Non-Opposition to, Motions. [...] Sanctions may issue for failure to comply with this requirement, or the broader requirement set forth in L.R. 7-16 that any party who intends to withdraw a motion, not to oppose a motion, or to seek a continuance of the hearing date for a motion, must notify the Court by 12:00 noon on the Tuesday preceding the hearing date.
+  unverified_sentences: 1

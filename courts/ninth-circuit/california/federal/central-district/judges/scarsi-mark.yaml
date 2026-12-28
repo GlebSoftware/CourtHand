@@ -19,7 +19,7 @@ facts:
   field: font_formatting
   url: https://apps.cacd.uscourts.gov/JpsApi/judge/honorable-mark-c-scarsi
   verified: true
-  pdf_sha256: 65f225b4e1a472fd25401da22df8637fe5be30ede32cbde491c580aad76f2efb
+  pdf_sha256: ddf4326e3303caf18920b18746f59190451378d1cb257ec96ef04822001d7df1
   matched: court-index
 - id: words.reply
   value: 3000
@@ -46,8 +46,7 @@ checklist:
 - topic: Proposed orders
   field: proposed_orders
   url: https://apps.cacd.uscourts.gov/Jps/honorable-mark-c-scarsi
-  text: All proposed signature items shall be E-MAILED to the chambers e-mail address at mcs_chambers@cacd.uscourts.gov in WORD format. ONLY proposed order signature items should be emailed to the chambers' e-mail address.
-  unverified_sentences: 1
+  text: All proposed signature items shall be E-FILED as an attachment to the main document in PDF format. All proposed signature items shall be E-MAILED to the chambers e-mail address at mcs_chambers@cacd.uscourts.gov in WORD format. ONLY proposed order signature items should be emailed to the chambers' e-mail address.
 - topic: Chambers copies
   field: chambers_copies_details
   url: https://apps.cacd.uscourts.gov/JpsApi/file/e3077185-22c0-4917-0e78-08dee28213c9#page=8
@@ -73,8 +72,7 @@ checklist:
 - topic: Remote appearances
   field: remote_appearances
   url: https://apps.cacd.uscourts.gov/Jps/honorable-mark-c-scarsi
-  text: The Court does not permit remote appearances.
-  unverified_sentences: 2
+  text: The Court does not permit remote appearances in civil cases. Remote appearances in criminal cases may be permitted upon an extraordinary showing of good cause. The Court expects counsel to appear in person at any hearing. The Court does not permit remote appearances.
 - topic: Continuances
   field: continuances_calendar_conflicts
   url: https://apps.cacd.uscourts.gov/JpsApi/file/e3077185-22c0-4917-0e78-08dee28213c9#page=3

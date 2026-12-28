@@ -14,6 +14,10 @@ source:
   court_page: https://www.flsd.uscourts.gov/content/judge-lisette-m-reid
 facts: []
 checklist:
+- topic: Proposed orders
+  field: proposed_orders
+  url: https://www.flsd.uscourts.gov/sites/flsd/files/26-11-10%20CMECF%20Administrative%20Procedures%20-%20effective%2012-1-2026%20-FINAL.pdf#page=11
+  unverified_sentences: 1
 - topic: Filing under seal
   field: under_seal_requirements
   url: https://www.flsd.uscourts.gov/content/judge-lisette-m-reid

@@ -34,10 +34,6 @@ checklist:
   field: ecf_stamp_requirements
   url: https://www.njd.uscourts.gov/sites/njd/files/EPProcedures.pdf#page=6
   text: Judge Padin requires strict compliance with the length limitations and format requirements for briefs set forth in Local Rule 7.2. Requests for overlength briefs are highly disfavored. Judge Padin also requires compliance with Local Rule 5.1(h) that all PDF filings be text searchable and at a minimum 400 dpi. Failure to abide by these requirements may result in rejection of the papers.
-- topic: Generative AI
-  field: ai_disclosure_requirement
-  url: https://www.njd.uscourts.gov/sites/njd/files/EPProcedures.pdf#page=2
-  unverified_sentences: 3
 - topic: Remote appearances
   field: remote_appearances
   url: https://www.njd.uscourts.gov/sites/njd/files/EPProcedures.pdf#page=4

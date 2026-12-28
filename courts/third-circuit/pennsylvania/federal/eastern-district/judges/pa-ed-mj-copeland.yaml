@@ -19,21 +19,21 @@ facts:
   field: page_limits_motions
   url: https://www.paed.uscourts.gov/sites/paed/files/documents/procedures/kmcpol.pdf#page=3
   verified: true
-  pdf_sha256: cbe99d44dcf6f1831bb93b44f69ac7d414498e16aa9b8f44956ef358f0d5849d
+  pdf_sha256: 721cca016741ad369bdf8d940ba75ee03e83f5ca6e4d460a9625a00e1d3249bc
 - id: pages.reply
   value: 15
   quote: Judge Copeland will permit reply briefs not to exceed fifteen (15) pages.
   field: page_limits_replies
   url: https://www.paed.uscourts.gov/sites/paed/files/documents/procedures/kmcpol.pdf#page=3
   verified: true
-  pdf_sha256: cbe99d44dcf6f1831bb93b44f69ac7d414498e16aa9b8f44956ef358f0d5849d
+  pdf_sha256: 721cca016741ad369bdf8d940ba75ee03e83f5ca6e4d460a9625a00e1d3249bc
 - id: body.exact_pt
   value: 12
   quote: Memoranda must not exceed twenty-five (25) pages in length (excluding table of contents and appendices), must be double spaced and must use 12-point font.
   field: page_limits_motions
   url: https://www.paed.uscourts.gov/sites/paed/files/documents/procedures/kmcpol.pdf#page=3
   verified: true
-  pdf_sha256: cbe99d44dcf6f1831bb93b44f69ac7d414498e16aa9b8f44956ef358f0d5849d
+  pdf_sha256: 721cca016741ad369bdf8d940ba75ee03e83f5ca6e4d460a9625a00e1d3249bc
 checklist:
 - topic: Oral argument
   field: oral_argument_default
@@ -46,7 +46,7 @@ checklist:
 - topic: Filing under seal
   field: under_seal_requirements
   url: https://www.paed.uscourts.gov/sites/paed/files/documents/procedures/kmcpol.pdf#page=1
-  text: Judge Copeland will approve confidentiality or sealing orders consistent with applicable legal standards. See, In re Avandia Mktg., Sales Practices & Prods. Litig., 924 F.3d 662 (3d Cir. 2019).
+  text: Any request for a protective order or approval of a confidentiality agreement must be made by motion. Judge Copeland will not accept stipulated proposed orders in lieu of a motion. No protective order or confidentiality order will be approved without language providing that “the Court reserves its inherent power to modify the terms of this agreement and permit the disclosure of information where the interest of justice so requires. All such motions must also satisfy the requirements of In re Avandia Mktg., Sales Practices & Prod. Litig., 924 F.3d 662 (3d Cir. 2019) and Pansy v. Borough of Stroudsberg, 23 F.3d 772 (3d Cir. 1994).
 - topic: Continuances
   field: continuances_calendar_conflicts
   url: https://www.paed.uscourts.gov/sites/paed/files/documents/procedures/kmcpol.pdf#page=2

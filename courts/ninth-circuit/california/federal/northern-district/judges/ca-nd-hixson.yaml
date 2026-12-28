@@ -17,10 +17,11 @@ checklist:
 - topic: Motion hearing days
   field: motion_hearing_days
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/TSH-Civil-Standing-Order.pdf
-  text: Law and motion is heard on Thursdays at 10:00 a.m. All motions (except criminal duty matters) shall be noticed for any available Thursday.
+  text: Law and motion is heard on Thursdays at 10:00 a.m. All motions (except criminal duty matters) shall be noticed for any available Thursday. The parties may confirm availability at https://cand.uscourts.gov/judges/hixson-thomas-s-tsh/.
 - topic: Oral argument
   field: oral_argument_default
-  url: https://cand.uscourts.gov/sites/default/files/standing-orders/TSH-Civil-Standing-Order.pdf
+  url: https://cand.uscourts.gov/judges/tsh/hixson-thomas-s
+  text: Requests to appear by Zoom or telephone must be filed at least three days prior to the hearing, with a proposed order.
   unverified_sentences: 1
 - topic: Proposed orders
   field: proposed_orders

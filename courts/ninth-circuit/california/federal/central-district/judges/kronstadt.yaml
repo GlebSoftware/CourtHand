@@ -81,8 +81,7 @@ checklist:
 - topic: Remote appearances
   field: remote_appearances
   url: https://apps.cacd.uscourts.gov/Jps/honorable-john-a-kronstadt
-  text: Any request for a telephonic appearance at a motion hearing must be made in writing and e-filed at least seven (7) calendar days before the scheduled hearing and shall include a declaration from counsel setting forth the basis for the request with a proposed order.
-  unverified_sentences: 4
+  text: All proceedings are held in-person in Courtroom 10C. Remote appearances are not permitted absent good cause and prior Court approval. In general, the Court prefers in-person appearances... Any request for a telephonic appearance at a motion hearing must be made in writing and e-filed at least seven (7) calendar days before the scheduled hearing and shall include a declaration from counsel setting forth the basis for the request with a proposed order. The Court does not use Court Call... cell phones or the use of speaker phones are not permitted for any telephonic appearance.
 - topic: Continuances
   field: continuances_calendar_conflicts
   url: https://apps.cacd.uscourts.gov/JpsApi/file/3c996f73-bff5-458c-93be-31a461ce331d

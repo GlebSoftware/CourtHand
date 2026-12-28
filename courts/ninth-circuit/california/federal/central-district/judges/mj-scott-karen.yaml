@@ -19,7 +19,7 @@ facts:
   field: page_limits_motions
   url: https://apps.cacd.uscourts.gov/JpsApi/judge/honorable-karen-e-scott
   verified: true
-  pdf_sha256: eaee748b75f534d0e210cf0aef13854848ef474f6714112caa26a3c1eea1640e
+  pdf_sha256: c2e34f8cf2d6778dd04a5ef7601eadb0afb48ad0bb9f658ec63e9189f8d15984
   matched: court-index
 - id: certificate.required
   value: true
@@ -27,7 +27,7 @@ facts:
   field: page_limits_motions
   url: https://apps.cacd.uscourts.gov/JpsApi/judge/honorable-karen-e-scott
   verified: true
-  pdf_sha256: eaee748b75f534d0e210cf0aef13854848ef474f6714112caa26a3c1eea1640e
+  pdf_sha256: c2e34f8cf2d6778dd04a5ef7601eadb0afb48ad0bb9f658ec63e9189f8d15984
   matched: court-index
 checklist:
 - topic: Motion hearing days

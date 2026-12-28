@@ -22,10 +22,6 @@ checklist:
   field: proposed_orders
   url: https://www.njd.uscourts.gov/sites/njd/files/ProceduresJudgeReneeMarieBumb.pdf#page=4
   text: If any relief is being sought, a proposed order must accompany the party's submission.
-- topic: Exhibits and ECF
-  field: ecf_stamp_requirements
-  url: https://www.njd.uscourts.gov/sites/njd/files/ProceduresJudgeReneeMarieBumb.pdf#page=4
-  text: All parties, with the exception of pro se parties, shall file all documents, in both civil and criminal matters, electronically via CM/ECF. All papers electronically submitted shall, to the extent possible, be submitted in a text-searchable PDF format.
 - topic: Continuances
   field: continuances_calendar_conflicts
   url: https://www.njd.uscourts.gov/sites/njd/files/ProceduresJudgeReneeMarieBumb.pdf#page=2

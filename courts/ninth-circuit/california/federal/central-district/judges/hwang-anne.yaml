@@ -17,42 +17,42 @@ facts:
   value: 14
   quote: Typeface and spacing shall comply with Local Rule 11-3.1.1, except that the parties are required to use only 14-point Times New Roman font.
   field: font_formatting
-  url: https://apps.cacd.uscourts.gov/JpsApi/file/b2228e14-89de-44ed-487c-08df2f987860
+  url: https://apps.cacd.uscourts.gov/JpsApi/file/b2228e14-89de-44ed-487c-08df2f987860#page=1
   verified: true
   pdf_sha256: 1d045460d76c656fe991af165c3e7fc9c291c81bd9e027714b5882419adb39b9
-  matched: court-index
+  matched: other-cited
 - id: body.face
   value: Times New Roman
   quote: Typeface and spacing shall comply with Local Rule 11-3.1.1, except that the parties are required to use only 14-point Times New Roman font.
   field: font_formatting
-  url: https://apps.cacd.uscourts.gov/JpsApi/file/b2228e14-89de-44ed-487c-08df2f987860
+  url: https://apps.cacd.uscourts.gov/JpsApi/file/b2228e14-89de-44ed-487c-08df2f987860#page=1
   verified: true
   pdf_sha256: 1d045460d76c656fe991af165c3e7fc9c291c81bd9e027714b5882419adb39b9
-  matched: court-index
+  matched: other-cited
 - id: footnote.same_as_body
   value: true
   quote: Footnotes shall be in the same font and the same size as the body of the memorandum.
   field: font_formatting
-  url: https://apps.cacd.uscourts.gov/JpsApi/file/b2228e14-89de-44ed-487c-08df2f987860
+  url: https://apps.cacd.uscourts.gov/JpsApi/file/b2228e14-89de-44ed-487c-08df2f987860#page=1
   verified: true
   pdf_sha256: 1d045460d76c656fe991af165c3e7fc9c291c81bd9e027714b5882419adb39b9
-  matched: court-index
+  matched: other-cited
 - id: pages.memorandum
   value: 25
   quote: Memoranda of points and authorities in support of or in opposition to motions shall not exceed twenty-five (25) pages.
   field: page_limits_motions
-  url: https://apps.cacd.uscourts.gov/JpsApi/file/b2228e14-89de-44ed-487c-08df2f987860
+  url: https://apps.cacd.uscourts.gov/JpsApi/file/b2228e14-89de-44ed-487c-08df2f987860#page=1
   verified: true
   pdf_sha256: 1d045460d76c656fe991af165c3e7fc9c291c81bd9e027714b5882419adb39b9
-  matched: court-index
+  matched: other-cited
 - id: pages.reply
   value: 12
   quote: Replies shall not exceed twelve (12) pages.
   field: page_limits_motions
-  url: https://apps.cacd.uscourts.gov/JpsApi/file/b2228e14-89de-44ed-487c-08df2f987860
+  url: https://apps.cacd.uscourts.gov/JpsApi/file/b2228e14-89de-44ed-487c-08df2f987860#page=1
   verified: true
   pdf_sha256: 1d045460d76c656fe991af165c3e7fc9c291c81bd9e027714b5882419adb39b9
-  matched: court-index
+  matched: other-cited
 checklist:
 - topic: Motion hearing days
   field: motion_hearing_days

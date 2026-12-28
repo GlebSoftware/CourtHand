@@ -17,7 +17,7 @@ facts:
   value: 25
   quote: Any brief or memorandum is limited to 25 pages unless counsel obtains leave of court for longer submissions.
   field: page_limits_motions
-  url: https://www.txs.uscourts.gov/sites/txs/files/lhr_procedures.pdf#page=9
+  url: https://www.txs.uscourts.gov/page/judge-rosenthals-court-procedures
   verified: true
-  pdf_sha256: f506191bfc2789b95c44fc2831475d66c0cc4be02f93c81182f365148855cd7e
+  pdf_sha256: 488de2302591b0e2433827560034e49bd27f20d6177b966a1f6ad43e981ec909
 checklist: []

@@ -81,6 +81,10 @@ checklist:
   url: https://apps.cacd.uscourts.gov/JpsApi/file/2715d0c0-c78d-407f-b66e-9cc994703173
   text: (b) Delivery Location, Timeliness, and Form. All Mandatory Chambers Copies must be delivered to Judge Garnett's chambers copy box, which is located outside of the Clerk's Office on the 4th floor of the courthouse. Mandatory Chambers Copies must be delivered no later than 12:00 p.m. (noon) the following business day after the document is electronically filed. [...] Local Rule 5-4.5 (emphasis added).
   unverified_sentences: 1
+- topic: Tentative rulings
+  field: tentative_rulings
+  url: https://apps.cacd.uscourts.gov/Jps/honorable-sherilyn-peace-garnett
+  text: The Court does not issue written tentative rulings.
 - topic: Remote appearances
   field: remote_appearances
   url: https://apps.cacd.uscourts.gov/JpsApi/file/2715d0c0-c78d-407f-b66e-9cc994703173#page=16

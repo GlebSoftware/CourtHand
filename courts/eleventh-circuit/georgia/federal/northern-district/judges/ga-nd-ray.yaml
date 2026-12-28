@@ -18,6 +18,10 @@ checklist:
   field: motion_hearing_days
   url: https://www.gand.uscourts.gov/sites/gand/files/WMR_CVStandingOrder_2.pdf#page=19
   text: Motions to dismiss and motions for summary judgment will be noticed for hearings to occur at least forty-five (45) days after the filing date. If an amended pleading is filed, attorneys should docket a "Withdrawal of Motion" as to any mooted motions.
+- topic: Notice and briefing schedule
+  field: motion_notice_days
+  url: https://www.gand.uscourts.gov/sites/gand/files/WMR_CVStandingOrder_2.pdf#page=21
+  text: Motions in limine and Daubert motions must be filed at least fourteen (14) days before the pretrial conference. Responses to the motions are due seven (7) days before the pretrial conference.
 - topic: Oral argument
   field: oral_argument_default
   url: https://www.gand.uscourts.gov/sites/gand/files/WMR_CVStandingOrder_2.pdf#page=19

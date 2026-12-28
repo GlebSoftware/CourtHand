@@ -22,11 +22,16 @@ checklist:
 - topic: Oral argument
   field: oral_argument_default
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/NC-CivilStandingOrder_02-2026.pdf
-  text: Settlement Conferences are held at 9:30 a.m. on Tuesday, Thursday, and Friday, in person. Requests for conference participation by Zoom or telephone must be made within 7 days after a settlement conference referral.
+  text: Civil hearings, 11:00 a.m. each Wednesday in person. Settlement Conferences are held at 9:30 a.m. on Tuesday, Thursday, and Friday, in person. Requests for conference participation by Zoom or telephone must be made within 7 days after a settlement conference referral.
+  unverified_sentences: 1
 - topic: Proposed orders
   field: proposed_orders
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/NC-CivilStandingOrder_02-2026.pdf
   text: In addition to e-filing, the parties must email a copy of all stipulations and proposed orders in Word format to ncpo@cand.uscourts.gov on the same day they e-file these documents.
+- topic: Chambers copies
+  field: chambers_copies_details
+  url: https://cand.uscourts.gov/judges/nc/cousins-nathanael-m
+  text: No chambers copies of motions or discovery-related filings are required unless requested.
 - topic: Discovery disputes
   field: discovery_referral
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/NC-CivilStandingOrder_02-2026.pdf

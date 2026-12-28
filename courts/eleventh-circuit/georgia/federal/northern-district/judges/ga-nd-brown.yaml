@@ -16,23 +16,25 @@ facts: []
 checklist:
 - topic: Motion hearing days
   field: motion_hearing_days
-  url: https://www.gand.uscourts.gov/sites/gand/files/Judge_Brown_Standing_Order.pdf#page=9
-  text: More senior attorneys may participate as necessary, but the junior attorney must have a lead role.
-  unverified_sentences: 3
+  url: https://www.gand.uscourts.gov/sites/gand/files/Judge_Brown_Standing_Order.pdf#page=19
+  text: In accordance with Local Rule 7.1E, motions are usually decided without oral argument, but the Court will consider any request for a hearing. If a party requests oral argument, the party should specify the particular reasons argument may be helpful to the Court and what issues will be the focus of the proposed argument. The Court is more likely to grant a request for oral argument on a contested substantive motion if the request states that a lawyer of less than five years out of law school will be chiefly responsible for conducting the oral argument, it being the Court’s belief that new lawyers need more opportunities for court appearances than they usually receive. More senior attorneys may participate as necessary, but the junior attorney must have a lead role.
 - topic: Oral argument
   field: oral_argument_default
-  url: https://www.gand.uscourts.gov/sites/gand/files/Judge_Brown_Standing_Order.pdf#page=9
-  text: More senior attorneys may participate as necessary, but the junior attorney must have a lead role.
-  unverified_sentences: 3
+  url: https://www.gand.uscourts.gov/sites/gand/files/Judge_Brown_Standing_Order.pdf#page=19
+  text: In accordance with Local Rule 7.1E, motions are usually decided without oral argument, but the Court will consider any request for a hearing. If a party requests oral argument, the party should specify the particular reasons argument may be helpful to the Court and what issues will be the focus of the proposed argument. The Court is more likely to grant a request for oral argument on a contested substantive motion if the request states that a lawyer of less than five years out of law school will be chiefly responsible for conducting the oral argument, it being the Court’s belief that new lawyers need more opportunities for court appearances than they usually receive. More senior attorneys may participate as necessary, but the junior attorney must have a lead role.
 - topic: Proposed orders
   field: proposed_orders
-  url: https://www.gand.uscourts.gov/sites/gand/files/Judge_Brown_Standing_Order.pdf#page=9
-  unverified_sentences: 1
+  url: https://www.gand.uscourts.gov/sites/gand/files/Judge_Brown_Standing_Order.pdf#page=8
+  text: A movant must file with any motion a proposed order granting the motion.
 - topic: Chambers copies
   field: chambers_copies_details
-  url: https://www.gand.uscourts.gov/sites/gand/files/Judge_Brown_Standing_Order.pdf#page=2
-  unverified_sentences: 2
+  url: https://www.gand.uscourts.gov/sites/gand/files/Judge_Brown_Standing_Order.pdf#page=19
+  text: If a party introduces any exhibit, demonstrative, or other material during a courtroom proceeding, the party must provide one courtesy copy to Judge Brown and one courtesy copy to his law clerk.
 - topic: Filing under seal
   field: under_seal_requirements
-  url: https://www.gand.uscourts.gov/sites/gand/files/Judge_Brown_Standing_Order.pdf#page=7
-  unverified_sentences: 2
+  url: https://www.gand.uscourts.gov/sites/gand/files/Judge_Brown_Standing_Order.pdf#page=6
+  text: 'The Court strongly disfavors motions to seal and will not grant them absent a compellingly clear and obvious reason to do so. A party should think twice—frankly, many times more than twice—and confer with opposing counsel if appropriate before asking the Court to seal a document or any portion thereof. If after due consideration a party continues to believe sealing is both necessary as a practical matter and warranted under applicable law, the party may file a motion to seal in accordance with Section II(J) of Appendix H to the Local Rules (which addresses “Filing Documents Under Seal in Civil Cases”). Parties must include the following language in any proposed confidentiality agreement or protective order submitted for the Court’s consideration: Any document, material, or other information designated as entitled to protection under this order or agreement may be permanently sealed on the docket only by order of the Court and only in compliance with Section II(J) of Appendix H to the Local Rules. The Court may deviate from Section II(J) of Appendix H to the Local Rules in any case without prior notice.'
+- topic: Generative AI
+  field: ai_disclosure_requirement
+  url: https://www.gand.uscourts.gov/sites/gand/files/Judge_Brown_Standing_Order.pdf#page=2
+  text: 'Given the increasing use of generative AI in researching and drafting legal documents, Judge Brown requires all parties appearing before him—through counsel or pro se—to certify at the end of any filing that: (1) No generative AI was used in the drafting or preparation of the filing (including in any research for the filing); or (2) If generative AI was used in the drafting or preparation of the filing, that any portion of the filing influenced by AI was personally reviewed by the filer (either the pro se party who filed the document or counsel for the filing party) for accuracy and that all legal citations reference actual, non-fictitious cases or cited authority and accurately reflect the contents of such authority. The AI Certification shall not count against any page limitations. Filings without the AI Certification do not comply with this order and may be stricken without substantive consideration and without leave to amend.'

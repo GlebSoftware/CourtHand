@@ -60,6 +60,10 @@ checklist:
   url: https://www.paed.uscourts.gov/sites/paed/files/documents/procedures/sanpol.pdf
   text: If oral argument is scheduled, counsel should be prompt, professionally attired, and well prepared. During oral argument, counsel should refrain from simply repeating what the briefs assert.
   unverified_sentences: 2
+- topic: Proposed orders
+  field: proposed_orders
+  url: https://www.paed.uscourts.gov/sites/paed/files/documents/procedures/sanpol.pdf#page=2
+  text: Any stipulations, consent decrees, or other documents requiring Court approval or signature must be signed by all counsel. Electronic signatures are permitted in accordance with Local Rule of Civil Procedure 7.4(b).
 - topic: Chambers copies
   field: chambers_copies_details
   url: https://www.paed.uscourts.gov/sites/paed/files/documents/procedures/sanpol.pdf#page=5

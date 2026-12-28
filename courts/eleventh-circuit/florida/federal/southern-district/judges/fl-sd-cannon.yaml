@@ -13,4 +13,8 @@ source:
   last_verified: 2026-09-04
   court_page: https://www.flsd.uscourts.gov/content/judge-aileen-m-cannon
 facts: []
-checklist: []
+checklist:
+- topic: Proposed orders
+  field: proposed_orders
+  url: https://www.flsd.uscourts.gov/sites/flsd/files/26-11-10%20CMECF%20Administrative%20Procedures%20-%20effective%2012-1-2026%20-FINAL.pdf#page=11
+  unverified_sentences: 1

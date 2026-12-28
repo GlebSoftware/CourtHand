@@ -17,7 +17,7 @@ checklist:
 - topic: Motion hearing days
   field: motion_hearing_days
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/WHO-Standing-Order-Civil-May-2023.pdf
-  text: Civil Law and Motion is generally conducted on Wednesdays at 2:00 p.m. Hearings may be vacated and determined on the papers.
+  text: Civil Law and Motion is generally conducted on Wednesdays at 2:00 p.m. Unless a request is made for an in-person argument that is granted by Judge Orrick, all civil law and motion hearings will be conducted by Zoom videoconference. Prior to the hearing date, the Courtroom Deputy will publish a notice on the case docket explaining how the hearing will be conducted and providing access information for counsel and for members of the public and press. Hearings may be vacated and determined on the papers. Counsel need not reserve motion hearing dates but should check Judge Orrick’s calendar (at www.cand.uscourts.gov under “Calendar” and “Judges’ Weekly Calendars”) to determine the next available law and motion calendar date. Motions may be reset as the Court’s calendar requires.
 - topic: Oral argument
   field: oral_argument_default
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/WHO-Standing-Order-Civil-May-2023.pdf

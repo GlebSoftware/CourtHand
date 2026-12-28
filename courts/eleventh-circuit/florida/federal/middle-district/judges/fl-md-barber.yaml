@@ -17,9 +17,9 @@ checklist:
 - topic: Proposed orders
   field: proposed_orders
   url: https://www.flmd.uscourts.gov/judges/thomas-barber#motion-practice
-  text: Does the court accept proposed orders? No, unless requested by the court. In those cases in which the court requests a proposed order, it should be emailed to the chambers inbox in Microsoft Word (.doc or .docx) format.
+  text: Does the court accept proposed orders? No, unless requested by the court. In those cases in which the court requests a proposed order, it should be emailed to the chambers inbox in Microsoft Word (.doc or .docx) format. A proposed order is not necessary unless the court specifically requests one or the Local Rules require one. When submitting a proposed order, counsel must email it to the chambers inbox in Microsoft Word (.doc or .docx) format.
+  unverified_sentences: 1
 - topic: Discovery disputes
   field: discovery_referral
   url: https://www.flmd.uscourts.gov/judges/thomas-barber#civil-case-management
-  text: Will discovery disputes be heard at case management conferences? [...] However, the Court may agree to hear minor discovery disputes, on a case-by-case basis, where it will "secure the just, speedy, and inexpensive determination" of issues in a case.
-  unverified_sentences: 1
+  text: Does the court refer discovery matters to the assigned magistrate judge?

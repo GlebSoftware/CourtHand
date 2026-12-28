@@ -39,3 +39,7 @@ checklist:
   field: proposed_orders
   url: https://www.txs.uscourts.gov/sites/txs/files/GalvestonDistrictCourtRulesofPractice.pdf
   text: All non-dispositive motions must include a proposed order. Proposed orders must relate to the substance of the filed motion, be more than a mere "Grant/Deny" form, and include Judge Brown's or Judge Edison's signature block, as applicable.
+- topic: Generative AI
+  field: ai_disclosure_requirement
+  url: https://www.txs.uscourts.gov/sites/txs/files/GalvestonDistrictCourtRulesofPractice.pdf#page=8
+  text: Parties and their attorneys are reminded that every submission to the court constitutes a representation that “the claims, defenses, and other legal contentions” within a pleading, motion, or other paper “are warranted by existing law or by a nonfrivolous argument for extending, modifying, or reversing existing law or for establishing new law. Fed. R. Civ. P. 11(b)(2). [S]ubmitting a brief riddled with fabricated quotations and assertions is . . . an abuse [of the judicial process]. Fletcher v. Experian Info. Sols., Inc., 168 F.4th 231, 234 (5th Cir. 2026). Every pleading, motion, or other paper filed with the court must cite only legal authorities that the filing attorney or party has verified to exist. A paper that cites a nonexistent judicial decision or attributes fabricated language or a fabricated legal proposition to an authority will be struck from the record.

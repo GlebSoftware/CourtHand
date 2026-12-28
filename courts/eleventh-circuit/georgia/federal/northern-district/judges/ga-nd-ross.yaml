@@ -16,23 +16,28 @@ facts: []
 checklist:
 - topic: Motion hearing days
   field: motion_hearing_days
-  url: https://www.gand.uscourts.gov/sites/gand/files/ELR_CV_Instructions7.pdf#page=8
-  unverified_sentences: 1
+  url: https://www.gand.uscourts.gov/sites/gand/files/ELR_CV_Instructions.pdf#page=8
+  text: In accordance with the Court's Local Rules, motions are usually decided without oral argument, but the Court will consider any request for hearing if the party or parties requesting oral argument, specify the particular reasons argument may be helpful to the Court, and what issues will be the focus of the proposed argument.
+- topic: Notice and briefing schedule
+  field: motion_notice_days
+  url: https://www.gand.uscourts.gov/sites/gand/files/ELR_CV_Instructions.pdf#page=11
+  text: Unless otherwise ordered by the Court, motions in limine shall be filed electronically on the docket no later than TWENTY-ONE (21) DAYS before the pretrial conference. Responses to motions in limine shall be filed electronically on the docket NINE (9) DAYS after the motions are filed. Replies to responses to motions in limine shall be filed electronically on the docket FIVE (5) DAYS after response are filed.
 - topic: Oral argument
   field: oral_argument_default
-  url: https://www.gand.uscourts.gov/sites/gand/files/ELR_CV_Instructions7.pdf#page=8
-  unverified_sentences: 2
+  url: https://www.gand.uscourts.gov/sites/gand/files/ELR_CV_Instructions.pdf#page=8
+  text: In accordance with the Court's Local Rules, motions are usually decided without oral argument, but the Court will consider any request for hearing if the party or parties requesting oral argument, specify the particular reasons argument may be helpful to the Court, and what issues will be the focus of the proposed argument. Moreover, the Court shall consider granting a request for oral argument on a contested, substantive motion if the request states than an attorney who is less than five (5) years out of law school will conduct the oral argument on at least one substantial issue in the case, it being the Court's belief that young attorneys need more opportunities for Court appearances than they usually receive.
 - topic: Proposed orders
   field: proposed_orders
-  url: https://www.gand.uscourts.gov/sites/gand/files/ELR_CV_Instructions7.pdf#page=4
-  unverified_sentences: 2
+  url: https://www.gand.uscourts.gov/sites/gand/files/ELR_CV_Instructions.pdf#page=4
+  text: For all consent, unopposed, or joint motions, the filing party shall include therewith a proposed order granting the motion. The proposed order shall be filed as an exhibit or attachment for all such motions.
 - topic: Chambers copies
   field: chambers_copies_details
-  url: https://www.gand.uscourts.gov/sites/gand/files/ELR_CV_Instructions7.pdf#page=4
-  unverified_sentences: 1
+  url: https://www.gand.uscourts.gov/sites/gand/files/ELR_CV_Instructions.pdf#page=4
+  text: Except for emergency motions filed pursuant to Local Rule 7.2(B), the delivery of a hard copy of a document, in addition to the electronically filed copy, is not necessary, as the Court prefers to rely on its electronic access to court filings.
 - topic: Filing under seal
   field: under_seal_requirements
-  url: https://www.gand.uscourts.gov/sites/gand/files/ELR_CV_Instructions7.pdf#page=7
-  unverified_sentences: 3
+  url: https://www.gand.uscourts.gov/sites/gand/files/ELR_CV_Instructions.pdf#page=7
+  text: As a general matter, this Court will seal only those items enumerated in the Court's Standing Order 04-02 regarding sensitive information and public access to electronic case files. It is the general policy of this Court not to allow the filing of documents under seal without a Court order, even if all parties consent to the filing under seal.
+  unverified_sentences: 1
 review:
 - (of one kind of motion) Objections to a Magistrate Judge's Report and Recommendation and Responses to those Objections shall be limited to fifteen (15) pages, absent special permission of the Court.

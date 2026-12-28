@@ -17,7 +17,7 @@ checklist:
 - topic: Motion hearing days
   field: motion_hearing_days
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/VKD-StandingOrderForCivilCases-7-2025.pdf
-  text: Civil motions (other than discovery motions) may be noticed for hearing on Tuesdays at 10:00 a.m. Counsel need not reserve a hearing date in advance but noticed dates may be reset as the Court's calendar requires.
+  text: Civil motions (other than discovery motions) may be noticed for hearing on Tuesdays at 10:00 a.m. Counsel need not reserve a hearing date in advance but noticed dates may be reset as the Court's calendar requires. Before noticing a motion for hearing, please check the Court’s availability (available at https://apps.cand.uscourts.gov/CEO/cfd.aspx?71BY). Questions regarding scheduling should be addressed to Judge DeMarchi’s courtroom deputy, Steven Chilton, at (408) 535-5513 or vkdcrd@cand.uscourts.gov.
 - topic: Oral argument
   field: oral_argument_default
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/VKD-StandingOrderForCivilCases-7-2025.pdf
@@ -29,7 +29,7 @@ checklist:
 - topic: Chambers copies
   field: chambers_copies_details
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/VKD-StandingOrderForCivilCases-7-2025.pdf
-  text: Chambers copies of joint discovery dispute letters, motion papers filed pursuant to Civil L.R. 7-2, opposition papers filed pursuant to Civil L.R. 7-3, and reply papers filed pursuant to Civil L.R. 7-3 should be delivered to the Clerk's Office no later than the close of the next court day following the day that the paper was electronically filed. Chambers copies must be double-sided and 3-hole punched along the left margin of the paper.
+  text: Chambers copies of joint discovery dispute letters, motion papers filed pursuant to Civil L.R. 7-2, opposition papers filed pursuant to Civil L.R. 7-3, and reply papers filed pursuant to Civil L.R. 7-3 should be delivered to the Clerk's Office no later than the close of the next court day following the day that the paper was electronically filed. Chambers copies must be double-sided and 3-hole punched along the left margin of the paper. For under seal filings, chambers copies should include only the unredacted version of the filing. Such copies must be marked with the notation “Chambers Copy” and submitted to the Clerk’s Office in an envelope marked with the case name, case number, and the words “Magistrate Judge DeMarchi Chambers Copies.
 - topic: Discovery disputes
   field: discovery_referral
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/VKD-StandingOrderForCivilCases-7-2025.pdf

@@ -17,12 +17,14 @@ facts:
   value: 25
   quote: Without leave of Court, all memoranda of law are limited to 25 pages, 14-point type-font, double-spaced, with 1" margins.
   field: page_limits_motions
-  url: https://www.txs.uscourts.gov/sites/txs/files/Court_Procedures_and_Local_Rules_%289.15.2025%29.docx
-  verified: false
+  url: https://www.txs.uscourts.gov/sites/txs/files/Court_Procedures_and_Local_Rules_10_26_2026.pdf
+  verified: true
+  pdf_sha256: da0bc0397b7a11c339c5b3e9050234f33cfc6f0fd38cb23f7eb1f0c0955733ca
 - id: body.exact_pt
   value: 14
   quote: Without leave of Court, all memoranda of law are limited to 25 pages, 14-point type-font, double-spaced, with 1" margins.
   field: page_limits_motions
-  url: https://www.txs.uscourts.gov/sites/txs/files/Court_Procedures_and_Local_Rules_%289.15.2025%29.docx
-  verified: false
+  url: https://www.txs.uscourts.gov/sites/txs/files/Court_Procedures_and_Local_Rules_10_26_2026.pdf
+  verified: true
+  pdf_sha256: da0bc0397b7a11c339c5b3e9050234f33cfc6f0fd38cb23f7eb1f0c0955733ca
 checklist: []

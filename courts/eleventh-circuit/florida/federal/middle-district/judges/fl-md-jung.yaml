@@ -17,7 +17,7 @@ checklist:
 - topic: Proposed orders
   field: proposed_orders
   url: https://www.flmd.uscourts.gov/judges/william-jung#motion-practice
-  text: Does the court accept proposed orders? No, unless requested by the court. In the limited cases in which the court requests a proposed order, it should be emailed to the chambers inbox in Microsoft Word (.doc or .docx) format.
+  text: Does the court accept proposed orders? No, unless requested by the court. In the limited cases in which the court requests a proposed order, it should be emailed to the chambers inbox in Microsoft Word (.doc or .docx) format. A proposed order is not necessary unless the court specifically requests one or the Local Rules require one. When submitting a proposed order, counsel must email it to the chambers inbox in Microsoft Word (.doc or .docx) or WordPerfect (.wpd) format. Counsel must include the case name and number in the subject line.
 - topic: Discovery disputes
   field: discovery_referral
   url: https://www.flmd.uscourts.gov/judges/william-jung#motion-practice

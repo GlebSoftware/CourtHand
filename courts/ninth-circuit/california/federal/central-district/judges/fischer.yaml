@@ -55,7 +55,7 @@ checklist:
 - topic: Tentative rulings
   field: tentative_rulings
   url: https://apps.cacd.uscourts.gov/Jps/honorable-dale-s-fischer
-  unverified_sentences: 1
+  text: The Court does not issue tentative rulings.
 - topic: Remote appearances
   field: remote_appearances
   url: https://apps.cacd.uscourts.gov/Jps/honorable-dale-s-fischer

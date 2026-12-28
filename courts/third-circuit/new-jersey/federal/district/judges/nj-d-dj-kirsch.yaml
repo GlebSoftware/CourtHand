@@ -17,8 +17,8 @@ checklist:
 - topic: Oral argument
   field: oral_argument_default
   url: https://www.njd.uscourts.gov/sites/njd/files/RulesAndProceduresRK.pdf#page=4
-  text: After any motion is filed with the Court, the Clerk's Office dockets an automatically generated message stating, "Set Deadlines as to [Motion]. [...] The only purpose of that "motion date" is to determine the briefing schedule for that motion, which may be viewed on the District's website at https://www.njd.uscourts.gov/motion-days-0. This briefing schedule applies unless the Court directs otherwise. The Court generally will not hear oral argument on the motion day, and no appearances are required on that date.
-  unverified_sentences: 2
+  text: After any motion is filed with the Court, the Clerk's Office dockets an automatically generated message stating, "Set Deadlines as to [Motion]. [...] The only purpose of that "motion date" is to determine the briefing schedule for that motion, which may be viewed on the District's website at https://www.njd.uscourts.gov/motion-days-0. This briefing schedule applies unless the Court directs otherwise. The Court generally will not hear oral argument on the motion day, and no appearances are required on that date. Rather, if the Court decides to hear oral argument on any issue, it will advise counsel of the argument date via a separation communication on the docket.
+  unverified_sentences: 1
 - topic: Proposed orders
   field: proposed_orders
   url: https://www.njd.uscourts.gov/sites/njd/files/RulesAndProceduresRK.pdf#page=5
@@ -29,9 +29,9 @@ checklist:
   text: Any documents filed under seal shall comply with Local Rule 5.1.
 - topic: Exhibits and ECF
   field: ecf_stamp_requirements
-  url: https://www.njd.uscourts.gov/sites/njd/files/RulesAndProceduresRK.pdf#page=5
-  text: All parties, with the exception of pro se parties, shall file all documents, in both civil and criminal matters, electronically via ECF. All papers electronically submitted, including any supporting exhibits, shall, to the extent possible, be submitted in a text-searchable PDF format. As such, parties are strongly encouraged to convert briefs from Word to PDF format and to obtain PDF versions of deposition transcripts and emails (as examples), rather than scanning and filing a hardcopy of any brief or other paper.
+  url: https://www.njd.uscourts.gov/sites/njd/files/RulesAndProceduresRK.pdf#page=6
+  text: Courtesy copies should be copies of the e-filed version of the document, printed from ECF with the automatically generated CM/ECF header on the top of each page.
 - topic: Continuances
   field: continuances_calendar_conflicts
   url: https://www.njd.uscourts.gov/sites/njd/files/RulesAndProceduresRK.pdf#page=4
-  unverified_sentences: 1
+  text: 'All requests for adjournments or extensions of time, other than those pursuant to Local Rule 7.1(d)(5), must comport with Local Rule 6.1 and include: (1) the date or dates sought to be extended; (2) the number of previous requests for extensions and the Court''s ruling; (3) the reason for the current request; and (4) whether the adversary consents and, if not, the reason given by the adversary for refusing to consent.'

@@ -16,13 +16,17 @@ facts: []
 checklist:
 - topic: Oral argument
   field: oral_argument_default
-  url: https://cand.uscourts.gov/sites/default/files/standing-orders/VC-Civil-Standing-Order-6-26-2026.pdf#page=12
+  url: https://cand.uscourts.gov/sites/default/files/standing-orders/VC-Civil-Standing-Order-10.26.26.pdf#page=12
   text: If the Court determines a hearing is not necessary, it will usually be vacated no later than three days before the hearing. The Court ordinarily will not issue tentative rulings, but it typically announces its tentative thinking at the outset of the hearing.
 - topic: Proposed orders
   field: proposed_orders
-  url: https://cand.uscourts.gov/sites/default/files/standing-orders/VC-Civil-Standing-Order-6-26-2026.pdf#page=8
+  url: https://cand.uscourts.gov/sites/default/files/standing-orders/VC-Civil-Standing-Order-10.26.26.pdf#page=8
   text: Proposed orders are not necessary for most substantive motions, such as motions for summary judgment, motions to dismiss, or preliminary injunction motions. The parties should submit proposed orders only in connection with administrative motions, stipulations requiring modifications of the case schedule, ex parte applications, discovery disputes, and rulings that call upon the court to make factual findings (such as a motion to approve a class settlement or a motion for attorneys' fees). All proposed orders should be sent in Microsoft Word format to vcpo@cand.uscourts.gov.
+- topic: Chambers copies
+  field: chambers_copies_details
+  url: https://cand.uscourts.gov/sites/default/files/standing-orders/VC-Civil-Standing-Order-10.26.26.pdf
+  text: Paper courtesy copies shall not be submitted unless the Court requests them. The Court may at times order the parties to provide digital courtesy copies of motion briefs, including supporting documents, on portable media (for example, a CD or flash drive). When a document filed on ECF is accompanied by more than 10 attachments, the filing party must upload those documents within 3 days onto an online location designed by the Clerk's Office. On occasion, the parties may be asked by the courtroom deputy to deliver a flash drive with all the attachments to Judge Chhabria's chambers. The flash drive should be labeled with the name and number of the case.
 - topic: Discovery disputes
   field: discovery_referral
-  url: https://cand.uscourts.gov/sites/default/files/standing-orders/VC-Civil-Standing-Order-6-26-2026.pdf
+  url: https://cand.uscourts.gov/sites/default/files/standing-orders/VC-Civil-Standing-Order-10.26.26.pdf
   unverified_sentences: 1

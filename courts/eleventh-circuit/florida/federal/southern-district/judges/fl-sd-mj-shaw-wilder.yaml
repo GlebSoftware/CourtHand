@@ -13,4 +13,8 @@ source:
   last_verified: 2026-09-04
   court_page: https://www.flsd.uscourts.gov/content/judge-detra-shaw-wilder
 facts: []
-checklist: []
+checklist:
+- topic: Proposed orders
+  field: proposed_orders
+  url: https://www.flsd.uscourts.gov/sites/flsd/files/DSW%20Discovery%20Procedures.pdf
+  unverified_sentences: 3

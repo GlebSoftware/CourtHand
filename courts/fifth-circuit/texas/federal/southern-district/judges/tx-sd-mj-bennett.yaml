@@ -4,7 +4,7 @@
 judge:
   slug: tx-sd-mj-bennett
   name: Hon. Richard W. Bennett
-  title: Magistrate Judge
+  title: District Judge
   court: txsd
 source:
   provider: lawsnap
@@ -13,18 +13,28 @@ source:
   last_verified: 2026-09-04
   court_page: https://www.txs.uscourts.gov/page/united-states-magistrate-judge-richard-w-bennett
 facts:
-- id: pages.memorandum
+- id: pages.opposition
   value: 25
-  quote: Without leave of court, all motions are limited to 25 double-spaced pages with 13-point font and 1" margins.
+  quote: Limit any motion or response to twenty-five pages.
   field: page_limits_motions
   url: https://www.txs.uscourts.gov/sites/txs/files/Court_Procedures_for_Judge_Bennett.pdf
   verified: true
-  pdf_sha256: 0e4aa5266f85b15558f0b5962294956049213379aa0529f98f933a1e3d9aebf0
-- id: body.exact_pt
-  value: 13
-  quote: Without leave of court, all motions are limited to 25 double-spaced pages with 13-point font and 1" margins.
+  pdf_sha256: b2d4e884e4f4be1afcc774665778dbe2fab5d5684aa391e4a420428e7af8707c
+- id: pages.reply
+  value: 10
+  quote: Limit any reply to ten pages.
   field: page_limits_motions
   url: https://www.txs.uscourts.gov/sites/txs/files/Court_Procedures_for_Judge_Bennett.pdf
   verified: true
-  pdf_sha256: 0e4aa5266f85b15558f0b5962294956049213379aa0529f98f933a1e3d9aebf0
+  pdf_sha256: b2d4e884e4f4be1afcc774665778dbe2fab5d5684aa391e4a420428e7af8707c
+- id: body.min_pt
+  value: 12
+  quote: Use American letter-size paper, a minimum 12-point font, and a minimum of 1-inch margins with ½-inch margins for footnotes, page numbers and any headers or footers.
+  field: page_limits_motions
+  url: https://www.txs.uscourts.gov/sites/txs/files/Court_Procedures_for_Judge_Bennett.pdf
+  verified: true
+  pdf_sha256: b2d4e884e4f4be1afcc774665778dbe2fab5d5684aa391e4a420428e7af8707c
 checklist: []
+review:
+- 'pages.memorandum (two values): If the Court asks for supplemental briefing, limit it to ten pages.'
+- 'pages.memorandum (two values): Limit any motion or response to twenty-five pages.'

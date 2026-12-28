@@ -17,7 +17,7 @@ checklist:
 - topic: Proposed orders
   field: proposed_orders
   url: https://www.flsd.uscourts.gov/content/judge-beth-bloom
-  unverified_sentences: 2
+  unverified_sentences: 1
 - topic: Filing under seal
   field: under_seal_requirements
   url: https://www.flsd.uscourts.gov/content/judge-beth-bloom
@@ -25,8 +25,12 @@ checklist:
 - topic: Discovery disputes
   field: discovery_referral
   url: https://www.flsd.uscourts.gov/content/judge-beth-bloom
-  unverified_sentences: 3
+  unverified_sentences: 4
 - topic: Remote appearances
   field: remote_appearances
   url: https://www.flsd.uscourts.gov/content/judge-beth-bloom
-  unverified_sentences: 3
+  text: Counsel for each party shall appear in person for hearings on all substantive motions. Counsel may request to appear by telephone by Motion at least one day before the scheduled hearing and must use a landline telephone.
+- topic: Notice of settlement
+  field: settlement_notification
+  url: https://www.flsd.uscourts.gov/content/judge-beth-bloom
+  text: 'Settlement: If a settlement is reached in your cases, please immediately contact chambers and file a notice of settlement with the Court.'

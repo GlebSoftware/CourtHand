@@ -17,7 +17,7 @@ checklist:
 - topic: Motion hearing days
   field: motion_hearing_days
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/JSC-Standing-Order-Jan-2025-docx.pdf
-  text: Civil motions are heard in person on Thursdays at 10:00 a.m. in Courtroom 8, 450 Golden Gate Ave., San Francisco, California. The Court may notify the parties in advance of the hearing that it will be heard via Zoom rather than in person, but the default rule is that motions are heard in person. Parties may stipulate/request to have a hearing by Zoom video, but they must do so at least one week in advance of the hearing.
+  text: Civil motions are heard in person on Thursdays at 10:00 a.m. in Courtroom 8, 450 Golden Gate Ave., San Francisco, California. The Court may notify the parties in advance of the hearing that it will be heard via Zoom rather than in person, but the default rule is that motions are heard in person. Parties may stipulate/request to have a hearing by Zoom video, but they must do so at least one week in advance of the hearing. Parties need not reserve a hearing date, but should confirm the Court’s availability at http://www.cand.uscourts.gov.
 - topic: Oral argument
   field: oral_argument_default
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/JSC-Standing-Order-Jan-2025-docx.pdf
@@ -29,7 +29,7 @@ checklist:
 - topic: Chambers copies
   field: chambers_copies_details
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/JSC-Standing-Order-Jan-2025-docx.pdf
-  text: Chambers copies are generally not required; however, the Court may request that a party provide chambers copies for particularly voluminous filings.
+  text: Chambers copies are generally not required; however, the Court may request that a party provide chambers copies for particularly voluminous filings. [...] All exhibits shall be clearly delineated with labels along the right side. If the filing includes exhibits over two inches thick, the parties shall place the chambers copies in a binder. The chambers copies shall be marked “Chambers Copy” and submitted to the Clerk’s Office, in an envelope marked with “Judge Corley,” the case number, and “Chambers Copy.
   unverified_sentences: 1
 - topic: Discovery disputes
   field: discovery_referral

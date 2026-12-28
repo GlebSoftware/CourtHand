@@ -13,4 +13,8 @@ source:
   last_verified: 2026-09-04
   court_page: https://www.flsd.uscourts.gov/content/judge-ryon-m-mccabe
 facts: []
-checklist: []
+checklist:
+- topic: Proposed orders
+  field: proposed_orders
+  url: https://www.flsd.uscourts.gov/content/judge-ryon-m-mccabe
+  text: 'E-mail: mccabe@flsd.uscourts.gov (for proposed orders, jury instructions, settlement conference memoranda, etc., or as otherwise directed by the Court)'

@@ -17,30 +17,34 @@ facts:
   value: 14
   quote: Times New Roman font must be no less than 14 point.
   field: font_formatting
-  url: https://apps.cacd.uscourts.gov/JpsApi/file/600eb2c9-c8fc-4edd-b5d7-7609abab5e5f#page=13
+  url: https://apps.cacd.uscourts.gov/JpsApi/file/1318d686-43e4-432c-8129-95ba8d94e8ba#page=2
   verified: true
-  pdf_sha256: 1ac2b740ae63c16f8dd057f6eea94148de92ad66349b5a8ac7f2a02b9c9b0005
+  pdf_sha256: 0a061e9ce412828ebdc7661ef4843ac0e34a357d9b5184f89e5e0c18176cd24d
+  matched: other-cited
 - id: footnote.same_as_body
   value: true
   quote: Footnotes shall be in the same font and the same size as the body of the memorandum.
   field: font_formatting
-  url: https://apps.cacd.uscourts.gov/JpsApi/file/600eb2c9-c8fc-4edd-b5d7-7609abab5e5f#page=13
+  url: https://apps.cacd.uscourts.gov/JpsApi/file/1318d686-43e4-432c-8129-95ba8d94e8ba#page=2
   verified: true
-  pdf_sha256: 1ac2b740ae63c16f8dd057f6eea94148de92ad66349b5a8ac7f2a02b9c9b0005
+  pdf_sha256: 0a061e9ce412828ebdc7661ef4843ac0e34a357d9b5184f89e5e0c18176cd24d
+  matched: other-cited
 - id: pages.memorandum
   value: 25
   quote: Memoranda of points and authorities in support of or in opposition to motions shall not exceed 25 pages.
   field: page_limits_motions
-  url: https://apps.cacd.uscourts.gov/JpsApi/file/600eb2c9-c8fc-4edd-b5d7-7609abab5e5f#page=13
+  url: https://apps.cacd.uscourts.gov/JpsApi/file/b3341351-2eb5-4b72-3b94-08df61714fe6
   verified: true
-  pdf_sha256: 1ac2b740ae63c16f8dd057f6eea94148de92ad66349b5a8ac7f2a02b9c9b0005
+  pdf_sha256: d82d1114a6ef659c2958a708370d993ee3fe5ef73a86a6c96e73f3585cda9d9b
+  matched: court-index
 - id: pages.reply
   value: 10
   quote: Replies shall not exceed 10 pages.
   field: page_limits_motions
-  url: https://apps.cacd.uscourts.gov/JpsApi/file/600eb2c9-c8fc-4edd-b5d7-7609abab5e5f#page=13
+  url: https://apps.cacd.uscourts.gov/JpsApi/file/b3341351-2eb5-4b72-3b94-08df61714fe6
   verified: true
-  pdf_sha256: 1ac2b740ae63c16f8dd057f6eea94148de92ad66349b5a8ac7f2a02b9c9b0005
+  pdf_sha256: d82d1114a6ef659c2958a708370d993ee3fe5ef73a86a6c96e73f3585cda9d9b
+  matched: court-index
 checklist:
 - topic: Motion hearing days
   field: motion_hearing_days
@@ -63,8 +67,8 @@ checklist:
 - topic: Chambers copies
   field: chambers_copies_details
   url: https://apps.cacd.uscourts.gov/JpsApi/file/600eb2c9-c8fc-4edd-b5d7-7609abab5e5f#page=7
-  text: If ordered, Chambers Copies or materials must be delivered to Judge Murillo's mailbox on the Fourth Floor of the First Street Courthouse, 350 West First Street, Los Angeles, California 90012. Where applicable, any exhibits or declarations attached to chambers copies must be tabbed. Mandatory Chambers Copies need NOT be blue backed. Chambers copies must be delivered no later than 12:00 p.m. the following business day after the document is electronically filed.
-  unverified_sentences: 1
+  text: Where applicable, any exhibits or declarations attached to chambers copies must be tabbed. Mandatory Chambers Copies need NOT be blue backed. Chambers copies must be delivered no later than 12:00 p.m. the following business day after the document is electronically filed.
+  unverified_sentences: 2
 - topic: Filing under seal
   field: under_seal_requirements
   url: https://apps.cacd.uscourts.gov/JpsApi/file/600eb2c9-c8fc-4edd-b5d7-7609abab5e5f#page=8
@@ -86,7 +90,8 @@ checklist:
 - topic: Remote appearances
   field: remote_appearances
   url: https://apps.cacd.uscourts.gov/Jps/honorable-serena-r-murillo
-  text: ALL hearings will be heard IN PERSON in Courtroom 5D unless otherwise ordered by the court. Any request for a virtual appearance must be filed no later than five (5) court days before the court proceeding. Such a request must be supported by a declaration and proposed order setting forth good cause for the remote appearance. If the court grants the request, the party will be able to log-in via the Court's Zoom Information provided below. Otherwise, the Court's Zoom link will not be in service. Please do not contact the Courtroom Deputy to request permission to appear remotely.
+  text: Any request for a virtual appearance must be filed no later than five (5) court days before the court proceeding. Such a request must be supported by a declaration and proposed order setting forth good cause for the remote appearance. If the court grants the request, the party will be able to log-in via the Court's Zoom Information provided below. Otherwise, the Court's Zoom link will not be in service. Please do not contact the Courtroom Deputy to request permission to appear remotely.
+  unverified_sentences: 1
 - topic: Continuances
   field: continuances_calendar_conflicts
   url: https://apps.cacd.uscourts.gov/JpsApi/file/600eb2c9-c8fc-4edd-b5d7-7609abab5e5f#page=3
@@ -95,7 +100,7 @@ checklist:
 - topic: Lead counsel
   field: lead_counsel_requirement
   url: https://apps.cacd.uscourts.gov/JpsApi/file/600eb2c9-c8fc-4edd-b5d7-7609abab5e5f#page=2
-  text: Lead trial counsel shall attend all proceedings set by this Court, including scheduling, settlement, pretrial conferences, and trial unless lead trial counsel is engaged in trial. [...] Only one attorney for a party may be designated as lead trial counsel unless otherwise permitted by the Court. If a second lead trial counsel is permitted by the Court, both counsel must attend the pretrial conference. The Court does not permit special appearances; only counsel of record may appear at any proceeding.
+  text: Lead trial counsel shall attend all proceedings set by this Court, including scheduling, settlement, pretrial conferences, and trial unless lead trial counsel is engaged in trial. Lead trial counsel must be prepared to address and resolve all matters within the scope of the proceeding. Only one attorney for a party may be designated as lead trial counsel unless otherwise permitted by the Court. [...] The Court does not permit special appearances; only counsel of record may appear at any proceeding.
   unverified_sentences: 2
 - topic: Notice of settlement
   field: settlement_notification

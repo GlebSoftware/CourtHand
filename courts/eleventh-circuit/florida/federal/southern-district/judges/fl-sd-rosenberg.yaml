@@ -20,13 +20,14 @@ checklist:
   unverified_sentences: 2
 - topic: Proposed orders
   field: proposed_orders
-  url: https://www.flsd.uscourts.gov/content/judge-robin-l-rosenberg
-  unverified_sentences: 1
+  url: https://www.flsd.uscourts.gov/sites/flsd/files/26-11-10%20CMECF%20Administrative%20Procedures%20-%20effective%2012-1-2026%20-FINAL.pdf#page=11
+  unverified_sentences: 2
 - topic: Filing under seal
   field: under_seal_requirements
   url: https://www.flsd.uscourts.gov/content/judge-robin-l-rosenberg
   unverified_sentences: 2
 - topic: Remote appearances
   field: remote_appearances
-  url: https://www.flsd.uscourts.gov/content/judge-robin-l-rosenberg
-  unverified_sentences: 2
+  url: https://www.flsd.uscourts.gov/sites/flsd/files/Trial%20Order-RLR.pdf
+  text: Counsel may appear at calendar call via telephone. Instructions for telephonic appearance are located in the Court’s order setting trial. Counsel is allowed to appear in person or via telephone, unless the Court instructs otherwise. In order to appear via telephone, counsel must file a notice of telephonic appearance, as set forth in the instructions in this Order, at least one (1) day prior to the hearing.
+  unverified_sentences: 1

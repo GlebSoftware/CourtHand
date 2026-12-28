@@ -18,14 +18,6 @@ checklist:
   field: oral_argument_default
   url: https://www.njd.uscourts.gov/sites/njd/files/JudicialPreferencesOHearn.pdf#page=4
   text: If the Court grants a request for oral argument or wishes to hear argument when no request has been made, the parties will be notified via ECF. The Court is more likely to grant oral argument if a party represents, at the time of the filing of the request for argument, that a junior attorney (i.e. less than five years' experience) will present the argument. A supervising attorney may attend to assist only if necessary.
-- topic: Filing under seal
-  field: under_seal_requirements
-  url: https://www.njd.uscourts.gov/sites/njd/files/JudicialPreferencesOHearn.pdf#page=2
-  unverified_sentences: 1
-- topic: Exhibits and ECF
-  field: ecf_stamp_requirements
-  url: https://www.njd.uscourts.gov/sites/njd/files/JudicialPreferencesOHearn.pdf#page=2
-  unverified_sentences: 1
 - topic: Continuances
   field: continuances_calendar_conflicts
   url: https://www.njd.uscourts.gov/sites/njd/files/JudicialPreferencesOHearn.pdf#page=3

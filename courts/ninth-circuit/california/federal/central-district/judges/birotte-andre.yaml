@@ -80,8 +80,8 @@ checklist:
 - topic: Remote appearances
   field: remote_appearances
   url: https://apps.cacd.uscourts.gov/JpsApi/file/ca861d04-cd04-4b22-15b1-08defc7bc57b#page=3
-  text: Counsel are equally welcome to appear in person or via Zoom video for any hearings, as they prefer. There is no need to give the Court notice or to make a request for either kind of appearance; please do not do so. If a video appearance is not possible, Zoom Telephonic appearances are permitted. Judge Birotte's Zoom link and phone-in information are on his webpage. [...] (Trials are in-person.) ...
-  unverified_sentences: 3
+  text: 'Counsel are equally welcome to appear in person or via Zoom video for any hearings, as they prefer. There is no need to give the Court notice or to make a request for either kind of appearance; please do not do so. If a video appearance is not possible, Zoom Telephonic appearances are permitted. Judge Birotte''s Zoom link and phone-in information are on his webpage. Civil Appearances In-Person or Via Zoom: For civil matters only, counsel are welcome to appear in person or via Zoom video for any hearings, as they prefer. (Trials are in-person.) ... All criminal matters are in person.'
+  unverified_sentences: 1
 - topic: Continuances
   field: continuances_calendar_conflicts
   url: https://apps.cacd.uscourts.gov/JpsApi/file/ca861d04-cd04-4b22-15b1-08defc7bc57b#page=4

@@ -30,10 +30,6 @@ checklist:
   field: ecf_stamp_requirements
   url: https://www.njd.uscourts.gov/sites/njd/files/JTQPreferencesCaseManagementOrder.pdf#page=1
   text: Communications with the Court. All communications to the Court shall be in writing via CM/ECF, unless either directed or permitted by the Court.
-- topic: Generative AI
-  field: ai_disclosure_requirement
-  url: https://www.njd.uscourts.gov/sites/njd/files/JTQCMOTEMPLATE.pdf#page=3
-  unverified_sentences: 1
 - topic: Remote appearances
   field: remote_appearances
   url: https://www.njd.uscourts.gov/sites/njd/files/JTQPreferencesCaseManagementOrder.pdf#page=3

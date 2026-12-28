@@ -18,6 +18,7 @@ checklist:
   field: proposed_orders
   url: https://www.flmd.uscourts.gov/judges/leslie-hoffman-price#proposed-orders
   text: Parties should not submit proposed orders with any motions, nor should they email any proposed orders to chambers. The court will request a proposed order from the moving party should it require one.
+  unverified_sentences: 3
 - topic: Filing under seal
   field: under_seal_requirements
   url: https://www.flmd.uscourts.gov/judges/leslie-hoffman-price#confidentiality-sealing

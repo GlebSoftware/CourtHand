@@ -17,34 +17,37 @@ facts:
   value: 13
   quote: Acceptable fonts are Times New Roman size 13 or larger, Book Antiqua size 12 or larger, and Century Schoolbook size 12 or larger.
   field: font_formatting
-  url: https://www.txs.uscourts.gov/sites/txs/files/Ganjei_Court_Procedures_April_2026.pdf
-  verified: false
+  url: https://www.txs.uscourts.gov/sites/txs/files/Ganjei%20Court%20Procedures%20%28November%202026%29.pdf
+  verified: true
+  pdf_sha256: 7586b2bdb974b46cb49b2236fb337baf2c6a8e08fe2f3b0038fa665def603765
 - id: words.memorandum
   value: 5000
   quote: Limit any motion or response to 5,000 words (approximately twenty-five pages).
   field: page_limits_motions
-  url: https://www.txs.uscourts.gov/sites/txs/files/Ganjei_Court_Procedures_April_2026.pdf#page=15
+  url: https://www.txs.uscourts.gov/sites/txs/files/Ganjei%20Court%20Procedures%20%28November%202026%29.pdf#page=15
   verified: false
 - id: words.opposition
   value: 5000
   quote: Limit any motion or response to 5,000 words (approximately twenty-five pages).
   field: page_limits_motions
-  url: https://www.txs.uscourts.gov/sites/txs/files/Ganjei_Court_Procedures_April_2026.pdf#page=15
+  url: https://www.txs.uscourts.gov/sites/txs/files/Ganjei%20Court%20Procedures%20%28November%202026%29.pdf#page=15
   verified: false
 - id: words.reply
   value: 2000
   quote: Limit any reply to 2,000 words (approximately ten pages).
   field: page_limits_motions
-  url: https://www.txs.uscourts.gov/sites/txs/files/Ganjei_Court_Procedures_April_2026.pdf#page=15
-  verified: false
+  url: https://www.txs.uscourts.gov/sites/txs/files/Ganjei%20Court%20Procedures%20%28November%202026%29.pdf#page=15
+  verified: true
+  pdf_sha256: 7586b2bdb974b46cb49b2236fb337baf2c6a8e08fe2f3b0038fa665def603765
 - id: certificate.required
   value: true
   quote: Provide a certificate of word count following the signature block.
   field: page_limits_motions
-  url: https://www.txs.uscourts.gov/sites/txs/files/Ganjei_Court_Procedures_April_2026.pdf#page=15
-  verified: false
+  url: https://www.txs.uscourts.gov/sites/txs/files/Ganjei%20Court%20Procedures%20%28November%202026%29.pdf#page=15
+  verified: true
+  pdf_sha256: 7586b2bdb974b46cb49b2236fb337baf2c6a8e08fe2f3b0038fa665def603765
 checklist:
 - topic: Proposed orders
   field: proposed_orders
-  url: https://www.txs.uscourts.gov/sites/txs/files/Ganjei_Court_Procedures_April_2026.pdf#page=15
-  unverified_sentences: 2
+  url: https://www.txs.uscourts.gov/sites/txs/files/Ganjei%20Court%20Procedures%20%28November%202026%29.pdf#page=14
+  text: Use Form 5 to prepare draft proposed orders. Include a proposed order granting or denying the requested relief with all non-dispositive motions and oppositions.

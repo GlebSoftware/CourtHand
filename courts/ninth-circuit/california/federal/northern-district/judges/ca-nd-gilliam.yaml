@@ -17,7 +17,7 @@ checklist:
 - topic: Motion hearing days
   field: motion_hearing_days
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/HSG-Civil-Standing-Order-7.9.2024-FINAL.pdf
-  text: Civil motions are generally heard in person on Thursdays at 2:00 p.m.
+  text: Civil motions are generally heard in person on Thursdays at 2:00 p.m. Counsel need not reserve motion hearing dates, but should check Judge Gilliam’s scheduling notes on the Court’s website to determine the next available law and motion calendar date. Motions may be reset as the Court’s calendar requires.
 - topic: Oral argument
   field: oral_argument_default
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/HSG-Civil-Standing-Order-7.9.2024-FINAL.pdf
@@ -30,7 +30,7 @@ checklist:
 - topic: Chambers copies
   field: chambers_copies_details
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/HSG-Civil-Standing-Order-7.9.2024-FINAL.pdf
-  text: Paper courtesy copies shall not be submitted unless the Court requests them. The Court may at times order the parties to provide digital courtesy copies of motions filings, including supporting documents, on portable media (e.g., a CD or flash drive).
+  unverified_sentences: 3
 - topic: Discovery disputes
   field: discovery_referral
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/HSG-Civil-Standing-Order-7.9.2024-FINAL.pdf

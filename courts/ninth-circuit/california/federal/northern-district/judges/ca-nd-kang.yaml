@@ -17,7 +17,7 @@ checklist:
 - topic: Motion hearing days
   field: motion_hearing_days
   url: https://cand.uscourts.gov/sites/default/files/standing-orders/PHK-Civil-Standing-Order_2025.7.16.pdf
-  text: Civil Law and Motion is generally heard on Thursdays at 1:30 p.m. unless otherwise ordered by the Court.
+  text: Civil Law and Motion is generally heard on Thursdays at 1:30 p.m. unless otherwise ordered by the Court. [...] Counsel need not reserve hearing dates but should check Judge Kang’s calendar (at https://www.cand.uscourts.gov under “Calendar” and “Judges’ Weekly Calendars”) before noticing civil motions for hearing to confirm the Court’s availability.
   unverified_sentences: 1
 - topic: Oral argument
   field: oral_argument_default
@@ -37,5 +37,6 @@ checklist:
   unverified_sentences: 1
 - topic: Generative AI
   field: ai_disclosure_requirement
-  url: https://cand.uscourts.gov/sites/default/files/standing-orders/PHK-Civil-Standing-Order_2025.7.16.pdf
-  unverified_sentences: 5
+  url: https://cand.uscourts.gov/sites/default/files/standing-orders/PHK-Civil-Standing-Order_2025.7.16.pdf#page=9
+  text: Any brief, pleading, or other document submitted to the Court the text of which was created or drafted with any use of an AI tool shall be identified as such in its title or pleading caption, in a table preceding the body text of such brief or pleading, or by a separate Notice filed contemporaneously with the brief, pleading, or document. Counsel shall maintain records sufficient to identify, if requested by the Court, those portions of the text of a pleading, brief, or document submitted to the Court which was created or drafted by an AI tool.
+  unverified_sentences: 1
